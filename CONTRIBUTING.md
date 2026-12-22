@@ -27,20 +27,29 @@ If you want to understand how WeekToDo works or want to debug an issue, you'll w
 
 ## Installing Prerequisites
 
-You'll need git, [Node.JS](https://nodejs.org/en/) 22.13 or newer (v24 LTS recommended), [Yarn](https://yarnpkg.com/) and [Electron](https://www.electronjs.org/).
+You'll need git, [Node.js](https://nodejs.org/en/) 22.13 or newer (v24 LTS recommended) and [Yarn 1 (classic)](https://classic.yarnpkg.com/). You do not need to install Electron manually: it is a project dev dependency and `yarn install` downloads it automatically.
 
-```
-git clone https://github.com/manuelernestog/weektodo
+```bash
+git clone https://github.com/Jaacker1/weektodo.git
 cd weektodo
 yarn install
-yarn dev # run the web version
+yarn dev # run the web version at http://localhost:8080
 yarn electron:dev # run the native (Electron) version
 yarn test # run the test suite
 yarn test:watch # run tests in watch mode
 yarn test:coverage # run tests with coverage
 yarn lint # run ESLint
-yarn build # build the web version
+yarn build # build the web version into dist/
+yarn preview # serve the production web build from dist/
+yarn test:e2e # build the Electron app and run the Playwright smoke tests
+yarn electron:build # package the desktop app into dist_electron/
 ```
+
+> `yarn electron:dev` needs a graphical session and cannot start while another WeekToDo instance is already running (the app uses a single-instance lock).
+
+### Docker
+
+To run the development web version with Docker (Compose v2), use `docker compose up --build` and open http://localhost:8080. To stop it, run `docker compose down`.
 
 ### Schema changes and migrations
 

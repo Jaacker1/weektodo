@@ -1,10 +1,38 @@
+# Netlify configuration for deploying WeekToDo directly from the repository.
+# Dependencies are installed with Yarn (see yarn.lock) and the app is built with Vite.
+
+[build]
+  command = "yarn build"
+  publish = "dist"
+
+[build.environment]
+  # package.json requires Node >= 22.13.0 (Vite 8)
+  NODE_VERSION = "24"
+  # Force Yarn so Netlify does not fall back to npm
+  NETLIFY_USE_YARN = "true"
+  YARN_VERSION = "1.22.22"
+  # --ignore-scripts skips the "postinstall": "install-electron" script, which
+  # would download the Electron binary (~100 MB) that the web build does not need.
+  YARN_FLAGS = "--frozen-lockfile --ignore-scripts"
+
 [[headers]]
   # Define which paths this specific [[headers]] block will cover.
   for = "/*"
     [headers.values]
     Access-Control-Allow-Origin = "*"
+
+# SPA fallback: serve index.html for client-side routes
 [[redirects]]
-  from = "https://weektodo-app.netlify.app/"
-  to = "https://app.weektodo.me/"
-  status = 301
-  force = true
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# Legacy redirect that pushed the old upstream demo domain to app.weektodo.me.
+# It is disabled so a deployment made from this repository serves this build
+# instead of redirecting visitors away. Re-enable it only if you deploy under
+# the weektodo-app.netlify.app subdomain and want to redirect to the upstream app.
+# [[redirects]]
+#   from = "https://weektodo-app.netlify.app/"
+#   to = "https://app.weektodo.me/"
+#   status = 301
+#   force = true
