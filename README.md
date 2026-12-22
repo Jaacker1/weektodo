@@ -1,6 +1,10 @@
 Buenas, Soy Jose Armando Arenales Carreño, este es un proyecto que encontre hace unos dias que me parecio interesante y util, como metodo para mejorar el proyecto
 hice que el proyecto se actualize un poco los protocolos ya que antes corrian con nodejs 16, y tambien añadi unos extras como zonas de trabajo, y compatibilidad con
-un chatbot, aqui abajo se encuentra el readme Original.
+un chatbot.
+El link a mi propia version: https://github.com/Jaacker1/weektodo
+El link a la version original: https://github.com/manuelernestog/weektodo
+Aqui abajo se encuentra el readme Original.
+
 
 # WeekToDo | FOSS Minimalist Weekly Planner
 ---
