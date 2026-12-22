@@ -33,7 +33,7 @@
 
 <script>
 import configRepository from "../../repositories/configRepository";
-import isElectron from "is-electron";
+import { isElectron } from "../../helpers/electronBridge";
 
 export default {
   name: "languageView",

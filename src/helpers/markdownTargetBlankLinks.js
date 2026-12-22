@@ -1,3 +1,12 @@
+function setAttribute(tokens, idx, name, value) {
+  const attributeIndex = tokens[idx].attrIndex(name);
+  if (attributeIndex < 0) {
+    tokens[idx].attrPush([name, value]);
+  } else {
+    tokens[idx].attrs[attributeIndex][1] = value;
+  }
+}
+
 export default {
   renderBlankLinks(md) {
     var defaultRender =
@@ -7,12 +16,8 @@ export default {
       };
 
     md.renderer.rules.link_open = function (tokens, idx, options, env, self) {
-      var aIndex = tokens[idx].attrIndex("target");
-      if (aIndex < 0) {
-        tokens[idx].attrPush(["target", "_blank"]);
-      } else {
-        tokens[idx].attrs[aIndex][1] = "_blank";
-      }
+      setAttribute(tokens, idx, "target", "_blank");
+      setAttribute(tokens, idx, "rel", "noopener noreferrer");
       return defaultRender(tokens, idx, options, env, self);
     };
   },

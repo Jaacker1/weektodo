@@ -1,11 +1,11 @@
 <template>
-  <div class="modal  fade" :id="id" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal fade" :id="id" tabindex="-1" :aria-label="text" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-body d-flex align-items-center justify-content-center">
           <div class="loading-spinner">
             <div class="spinner-border" role="status">
-              <span class="visually-hidden">Loading...</span>
+              <span class="visually-hidden">{{ $t("ui.loading") }}</span>
             </div>
           </div>
           <div> {{ text }} </div>

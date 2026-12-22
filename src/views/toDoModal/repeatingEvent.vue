@@ -14,7 +14,7 @@
     <div class="mx-3 d-flex flex-column drop-container">
       <select
         class="form-select re-input"
-        aria-label="Default select example"
+        :aria-label="$t('ui.recurringTasks')"
         v-model="repeatingType"
         :disabled="repeatingEvent"
       >
@@ -31,19 +31,19 @@
       <div v-if="repeatingType" class="d-flex flex-column">
         <div v-show="repeatingType == '5' || (repeatingEvent && repeatingType == '2')" class="weekDays-selector mt-3 mb-1">
           <input type="checkbox" :disabled="repeatingEvent" id="weekday-mon" class="weekday" v-model="weekdays.mon" />
-          <label for="weekday-mon">{{ moments().isoWeekday(1).locale(language).format("dd")[0] }}</label>
+          <label for="weekday-mon">{{ moments().isoWeekday(1).format("dd")[0] }}</label>
           <input type="checkbox" :disabled="repeatingEvent" id="weekday-tue" class="weekday" v-model="weekdays.tue" />
-          <label for="weekday-tue">{{ moments().isoWeekday(2).locale(language).format("dd")[0] }}</label>
+          <label for="weekday-tue">{{ moments().isoWeekday(2).format("dd")[0] }}</label>
           <input type="checkbox" :disabled="repeatingEvent" id="weekday-wed" class="weekday" v-model="weekdays.wed" />
-          <label for="weekday-wed">{{ moments().isoWeekday(3).locale(language).format("dd")[0] }}</label>
+          <label for="weekday-wed">{{ moments().isoWeekday(3).format("dd")[0] }}</label>
           <input type="checkbox" :disabled="repeatingEvent" id="weekday-thu" class="weekday" v-model="weekdays.thu" />
-          <label for="weekday-thu">{{ moments().isoWeekday(4).locale(language).format("dd")[0] }}</label>
+          <label for="weekday-thu">{{ moments().isoWeekday(4).format("dd")[0] }}</label>
           <input type="checkbox" :disabled="repeatingEvent" id="weekday-fri" class="weekday" v-model="weekdays.fri" />
-          <label for="weekday-fri">{{ moments().isoWeekday(5).locale(language).format("dd")[0] }}</label>
+          <label for="weekday-fri">{{ moments().isoWeekday(5).format("dd")[0] }}</label>
           <input type="checkbox" :disabled="repeatingEvent" id="weekday-sat" class="weekday" v-model="weekdays.sat" />
-          <label for="weekday-sat">{{ moments().isoWeekday(6).locale(language).format("dd")[0] }}</label>
+          <label for="weekday-sat">{{ moments().isoWeekday(6).format("dd")[0] }}</label>
           <input type="checkbox" :disabled="repeatingEvent" id="weekday-sun" class="weekday" v-model="weekdays.sun" />
-          <label for="weekday-sun">{{ moments().isoWeekday(7).locale(language).format("dd")[0] }}</label>
+          <label for="weekday-sun">{{ moments().isoWeekday(7).format("dd")[0] }}</label>
         </div>
 
         <div v-show="repeatingType == '6'" class="mt-3 mb-1">
@@ -63,7 +63,7 @@
 
         <select
           class="form-select re-input"
-          aria-label="Default select example"
+          :aria-label="$t('ui.recurringTasks')"
           v-model="ocurrencesType"
           :disabled="repeatingEvent"
         >
@@ -105,7 +105,7 @@
 <script>
 import { RRule, rrulestr } from "rrule";
 import repeatingEventRepository from "../../repositories/repeatingEventRepository";
-import moment from "moment";
+import dayjs, { toDayjs, toDayjsLocale } from "../../helpers/dayjs";
 import { Dropdown } from "bootstrap";
 import repeatingEventHelper from "../../helpers/repeatingEvents.js";
 import repeatingEventByDateRepository from "../../repositories/repeatingEventByDateRepository";
@@ -131,7 +131,7 @@ export default {
   methods: {
     done() {
       const rule = this.repeatingEventRule();
-      var repeatingEventId = this.repeatingEvent ? this.repeatingEvent : moment().format("x");
+      var repeatingEventId = this.repeatingEvent ? this.repeatingEvent : String(dayjs().valueOf());
       if (rule) {
         let date = this.todo.listId;
         var re_by_date = this.$store.getters.repeatingEventByDate[date];
@@ -143,7 +143,7 @@ export default {
         this.$store.commit("updateRepeatingEvent", { key: repeatingEventId, val: re_event });
         this.$store.commit("addRepeatingEventToDateCache", re_event);
         this.$store.getters.selectedDates.forEach((date) => {
-          repeatingEventHelper.generateRepeatingEventsIntances(date, this);
+          repeatingEventHelper.generateRepeatingEventsInstances(date, this);
         });
       } else {
         repeatingEventRepository.remove(repeatingEventId);
@@ -169,7 +169,7 @@ export default {
       var ruleOptions = {
         freq: this.repeatingType,
         interval: this.interval,
-        dtstart: moment.utc(this.todo.listId, "YYYYMMDD").toDate(),
+        dtstart: dayjs.utc(this.todo.listId, "YYYYMMDD").toDate(),
       };
 
       if (this.repeatingType == 4) {
@@ -198,7 +198,7 @@ export default {
       if (this.ocurrencesType == "ocurrences") {
         ruleOptions.count = this.ocurrences;
       } else if (this.ocurrencesType == "untilDate") {
-        ruleOptions.until = moment(this.untilDate);
+        ruleOptions.until = dayjs(this.untilDate).toDate();
       }
       return new RRule(ruleOptions);
     },
@@ -216,9 +216,9 @@ export default {
       };
 
       if (this.ocurrencesType == "ocurrences") {
-        re_event.end_date = moment(rule2.all().slice(-1)[0]);
+        re_event.end_date = toDayjs(rule2.all().slice(-1)[0]).toDate();
       } else if (this.ocurrencesType == "untilDate") {
-        re_event.end_date = moment(rule.options.until).toDate();
+        re_event.end_date = toDayjs(rule.options.until).toDate();
       } else {
         var date = new Date();
         date.setFullYear(date.getFullYear() + 15);
@@ -228,7 +228,7 @@ export default {
       return re_event;
     },
     moments: function (date) {
-      return moment(date);
+      return toDayjs(date).locale(toDayjsLocale(this.language));
     },
   },
   watch: {
@@ -278,7 +278,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import "/src/assets/style/globalVars.scss";
+@use "../../assets/style/globalVars.scss" as *;
 
 .header-menu-icons {
   margin-left: 6px;

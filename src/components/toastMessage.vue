@@ -5,7 +5,14 @@
           {{text}}
           <span v-if="subText" class="sub-text" @click="subTextClick"> {{subText}}</span>
         </div>
-        <i class="bi-x me-2 m-auto close-toast" data-bs-dismiss="toast" aria-label="Close"></i>
+        <i
+          class="bi-x me-2 m-auto close-toast"
+          data-bs-dismiss="toast"
+          role="button"
+          tabindex="0"
+          :aria-label="$t('todoDetails.close')"
+          v-keyboard-click
+        ></i>
       </div>
     </div>
 </template>
@@ -23,7 +30,7 @@
         },
         methods: {
             show: function () {
-                var toast = new Toast(document.getElementById(this.id));
+                var toast = Toast.getOrCreateInstance(document.getElementById(this.id));
                 toast.show();
             },
             subTextClick: function () {

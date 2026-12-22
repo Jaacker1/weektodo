@@ -1,8 +1,7 @@
-FROM node:16-alpine
+FROM node:24-alpine
 WORKDIR /app
-COPY package.json /app
-COPY yarn.lock /app
-RUN yarn install --frozen-lockfile && yarn cache clean
+COPY package.json yarn.lock /app
+RUN npm install --global yarn && yarn install --frozen-lockfile --ignore-scripts && yarn cache clean
 COPY . /app
-CMD yarn run serve
+CMD ["yarn", "serve"]
 EXPOSE 8080

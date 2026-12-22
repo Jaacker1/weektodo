@@ -1,10 +1,10 @@
-import moment from "moment";
+import dayjs from "./dayjs";
 
 export default {
   refreshDayNotifications(vue, todoListId) {
     let todoList = vue.$store.getters.todoLists[todoListId];
     var notificationSound = vue.$store.getters.config.notificationSound;
-    if (todoListId != moment().format("YYYYMMDD")) return;
+    if (todoListId != dayjs().format("YYYYMMDD")) return;
 
     vue.$store.getters.notifications.forEach((notification) => {
       clearTimeout(notification);
@@ -13,21 +13,21 @@ export default {
 
     if (todoList != null)
       todoList.forEach((todo) => {
-        if (todo.alarm && !todo.checked && moment(todo.time, "HH:mm") >= moment()) {
+        if (todo.alarm && !todo.checked && dayjs(todo.time, "HH:mm") >= dayjs()) {
           notificationsList.push(this.createNotificationAlert(todo.time, todo.text, notificationSound));
         }
       });
 
-    vue.$store.commit("setNotificatios", notificationsList);
+    vue.$store.commit("setNotifications", notificationsList);
   },
   createNotificationAlert(todoTime, todoText, notificationSound) {
-    var x = new moment();
-    var y = new moment(todoTime, "HH:mm");
-    var duration = moment.duration(y.diff(x)).asMilliseconds();
+    var x = dayjs();
+    var y = dayjs(todoTime, "HH:mm");
+    var duration = dayjs.duration(y.diff(x)).asMilliseconds();
 
     var alertTimeOut = setTimeout(
       function () {
-        this.createNotification(moment(todoTime, "HH:mm").format("LT"), todoText, notificationSound);
+        this.createNotification(dayjs(todoTime, "HH:mm").format("LT"), todoText, notificationSound);
       }.bind(this),
       duration
     );
@@ -35,9 +35,10 @@ export default {
     return alertTimeOut;
   },
   createNotification(header, body, notificationSound) {
+    if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
     new Notification(header, {
       body: body,
-      icon: "/favicon.ico",
+      icon: "favicon.ico",
       silent: true,
     });
     this.playNotificationSound(notificationSound);

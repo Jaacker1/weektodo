@@ -11,20 +11,20 @@
           <img
             v-if="darkTheme"
             class="logo"
-            src="../../public/img/weektodo-isologo-white.svg"
+            :src="'img/weektodo-isologo-white.svg'"
             alt="WeekToDo Logo"
             style="display: inline"
           />
           <img
             v-else
             class="logo"
-            src="../../public/img/weektodo-isologo-color.svg"
+            :src="'img/weektodo-isologo-color.svg'"
             alt="WeekToDo Logo"
             style="display: inline"
           />
         </div>
         <div v-show="sponsor" class="d-flex justify-content-center" style="height: 50px">
-          <a v-if="sponsor" :href="sponsor.url" class="d-flex sponsor-container align-items-center" target="_blank">
+          <a v-if="sponsor" :href="sponsor.url" class="d-flex sponsor-container align-items-center" target="_blank" rel="noopener noreferrer">
             <img :src="sponsor.img" class="sponsor-img" alt="WeekToDo Sponsor" />
             <div class="my-2 mx-2">
               <div class="fw-bolder d-inline" style="text-decoration: unset !important">{{ sponsor.name }}</div>
@@ -41,6 +41,8 @@
 </template>
 
 <script>
+import axios from "axios";
+
 export default {
   name: "splashScreen",
   data() {
@@ -51,11 +53,10 @@ export default {
     };
   },
   mounted() {
-    const axios = require("axios").default;
     axios
       .get("https://weektodo.me/api/sponsors")
       .then((response) => this.renderSponsor(response))
-      .catch((error) => console.log(error.message));
+      .catch((error) => console.error(error.message));
   },
   methods: {
     hideSplash: function () {
@@ -68,7 +69,7 @@ export default {
         name: "WeekToDo",
         message: this.$t("donate.splashMessage"),
         url: "https://weektodo.me/support-us",
-        img: "/icons/ko-fi.png",
+        img: "icons/ko-fi.png",
       });
 
       response.data.bronze.forEach(function (obj) {

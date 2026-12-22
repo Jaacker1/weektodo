@@ -139,6 +139,14 @@
     "themeText": "Puedes seleccionar entre el tema claro y oscuro según prefieras."
   },
   "ui": {
+    "loading": "Cargando...",
+    "moreOptions": "Más opciones",
+    "openMenu": "Abrir menú",
+    "previousWeek": "Semana anterior",
+    "nextWeek": "Semana siguiente",
+    "scrollLeft": "Desplazar a la izquierda",
+    "scrollRight": "Desplazar a la derecha",
+    "noColor": "Sin color",
     "rmList": "Eliminar Lista",
     "rmListConfirm": "Estás seguro de que deseas eliminar la lista",
     "repeatingTaskRemoveConfirm": "¿Está seguro de que desea eliminar esta tarea recurrente?",

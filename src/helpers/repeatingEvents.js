@@ -1,10 +1,10 @@
 import toDoListRepository from "../repositories/toDoListRepository";
 import repeatingEventByDateRepository from "../repositories/repeatingEventByDateRepository";
-import moment from "moment";
+import dayjs, { parseDateId } from "./dayjs";
 import tasksHelper from "./tasksHelper";
 
 export default {
-  generateRepeatingEventsIntances(listId, vue) {
+  generateRepeatingEventsInstances(listId, vue) {
     let r_events = vue.$store.getters.repeatingEventDateCache[listId] || [];
     r_events.forEach((re_id) => {
       var re = vue.$store.getters.repeatingEventList[re_id];
@@ -26,9 +26,12 @@ export default {
     });
   },
   removeGeneratedRepeatingEvents(listId, vue) {
-    vue.$store.getters.todoLists[listId].forEach((todo, index) => {
+    const todoList = vue.$store.getters.todoLists[listId];
+    // Iterate backwards so removing items does not shift the indexes still to visit.
+    for (let index = todoList.length - 1; index >= 0; index--) {
+      const todo = todoList[index];
       if (todo.repeatingEvent && !vue.$store.getters.repeatingEventList[todo.repeatingEvent]) {
-        if (moment(todo.listId).isBefore(Date(), "day")) {
+        if (parseDateId(todo.listId).isBefore(dayjs(), "day")) {
           todo.repeatingEvent = null;
         } else {
           vue.$store.commit("removeTodo", {
@@ -38,6 +41,6 @@ export default {
         }
         toDoListRepository.update(todo.listId, vue.$store.getters.todoLists[todo.listId]);
       }
-    });
+    }
   },
 };

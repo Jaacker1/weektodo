@@ -2,38 +2,36 @@ import storageRepository from "../repositories/storageRepository";
 import dbRepository from "../repositories/dbRepository";
 import { Toast, Modal } from "bootstrap";
 import migrations from "../migrations/migrations";
-import isElectron from "is-electron";
+import electronBridge, { isElectron } from "./electronBridge";
 
 export default {
-  export() {
-    var filename = "WeekToDoBackup.wtdb";
-    var data = storageRepository.as_json();
-    data.todoLists = {};
-    data.repeating_events = {};
-    data.repeating_events_by_date = {};
-    let db_req = dbRepository.open();
-
-    db_req.onsuccess = function (event) {
-      var db = event.target.result;
-      let request = dbRepository.selectAll(db, "todo_lists");
-      request.onsuccess = function () {
-        let cursor = request.result;
-        if (cursor) {
-          data.todoLists[cursor.key] = cursor.value;
-          cursor.continue();
-        } else {
-          getRepeatinEventData(filename, data, event);
-        }
-      };
-    };
+  async export() {
+    const filename = "WeekToDoBackup.wtdb";
+    try {
+      const data = storageRepository.as_json();
+      data.todoLists = await dbRepository.selectAll("todo_lists");
+      data.repeating_events = await dbRepository.selectAll("repeating_events");
+      data.repeating_events_by_date = await dbRepository.selectAll("repeating_events_by_date");
+      createExportLink(filename, JSON.stringify(data));
+    } catch (error) {
+      console.error("Error exporting data", error);
+      hideExportingModal();
+    }
   },
   import(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    const toast = Toast.getOrCreateInstance(document.getElementById("invalidFile"));
+    if (typeof file.size === "number" && file.size > MAX_BACKUP_SIZE) {
+      toast.show();
+      return;
+    }
     let fr = readFile(event.target.files);
+    if (!fr) return;
     fr.onload = function () {
-      var toast = new Toast(document.getElementById("invalidFile"));
       try {
         var data = JSON.parse(fr.result);
-        if ("config" in data) {
+        if (isValidBackup(data)) {
           importData(data);
           migrations.migrate();
         } else {
@@ -44,71 +42,90 @@ export default {
       }
     };
   },
-  clear() {
+  async clear() {
     if (isElectron()) {
-      const { ipcRenderer } = require("electron");
-      ipcRenderer.send("clear-config");
+      electronBridge.clearConfig();
     }
 
     storageRepository.clean();
-    let db_req = dbRepository.open();
-    db_req.onsuccess = function (event) {
-      var db = event.target.result;
-      let request = dbRepository.clear(db, "todo_lists");
-      request.onsuccess = function () {
-        let request2 = dbRepository.clear(db, "repeating_events");
-        request2.onsuccess = function () {
-          let request3 = dbRepository.clear(db, "repeating_events_by_date");
-          request3.onsuccess = function () {
-            location.reload();
-          };
-        };
-      };
-    };
+    try {
+      await dbRepository.clear("todo_lists");
+      await dbRepository.clear("repeating_events");
+      await dbRepository.clear("repeating_events_by_date");
+    } catch (error) {
+      console.error("Error clearing data", error);
+    }
+    location.reload();
   },
 };
 
-function getRepeatinEventData(filename, data, event) {
-  var db = event.target.result;
-  let request = dbRepository.selectAll(db, "repeating_events");
-  request.onsuccess = function () {
-    let cursor = request.result;
-    if (cursor) {
-      data.repeating_events[cursor.key] = cursor.value;
-      cursor.continue();
-    } else {
-      getRepeatinEventByDateData(filename, data, event);
-    }
-  };
-}
-
-function getRepeatinEventByDateData(filename, data, event) {
-  var db = event.target.result;
-  let request = dbRepository.selectAll(db, "repeating_events_by_date");
-  request.onsuccess = function () {
-    let cursor = request.result;
-    if (cursor) {
-      data.repeating_events_by_date[cursor.key] = cursor.value;
-      cursor.continue();
-    } else {
-      let string_data = JSON.stringify(data);
-      createExportLink(filename, string_data);
-    }
-  };
+function hideExportingModal() {
+  let exportingModal = Modal.getInstance(document.getElementById("exportingModal"));
+  if (exportingModal) exportingModal.hide();
 }
 
 function createExportLink(filename, fileBody) {
+  const blob = new Blob([fileBody], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
   var element = document.createElement("a");
-  element.setAttribute("href", "data:text/plain;charset=utf-8," + encodeURIComponent(fileBody));
+  element.setAttribute("href", url);
   element.setAttribute("download", filename);
   element.style.display = "none";
   document.body.appendChild(element);
   element.click();
   document.body.removeChild(element);
   setTimeout(function () {
-    let exportingModal = Modal.getInstance(document.getElementById("exportingModal"));
-    exportingModal.hide();
-  },1000);
+    URL.revokeObjectURL(url);
+    hideExportingModal();
+  }, 1000);
+}
+
+const MAX_BACKUP_SIZE = 25 * 1024 * 1024;
+
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function isPlainObjectMap(value, validateEntry) {
+  if (!isPlainObject(value)) return false;
+  return Object.values(value).every((entry) => validateEntry(entry));
+}
+
+export function isValidBackup(data) {
+  if (!isPlainObject(data)) return false;
+  if (typeof data.config !== "string") return false;
+  let config;
+  try {
+    config = JSON.parse(data.config);
+  } catch (e) {
+    return false;
+  }
+  if (!isPlainObject(config)) return false;
+  if (data.customTodoListIds !== undefined) {
+    if (typeof data.customTodoListIds !== "string") return false;
+    try {
+      const ids = JSON.parse(data.customTodoListIds);
+      if (!Array.isArray(ids) || !ids.every((id) => isPlainObject(id))) return false;
+    } catch (e) {
+      return false;
+    }
+  }
+  if (!isPlainObjectMap(data.todoLists, (list) => Array.isArray(list) && list.every((task) => isPlainObject(task)))) {
+    return false;
+  }
+  if (
+    data.repeating_events !== undefined &&
+    !isPlainObjectMap(data.repeating_events, (event) => isPlainObject(event) && isPlainObject(event.data))
+  ) {
+    return false;
+  }
+  if (
+    data.repeating_events_by_date !== undefined &&
+    !isPlainObjectMap(data.repeating_events_by_date, (entry) => isPlainObject(entry))
+  ) {
+    return false;
+  }
+  return true;
 }
 
 function readFile(files) {
@@ -121,69 +138,50 @@ function readFile(files) {
   return fr;
 }
 
-function importData(data) {
+async function importData(data) {
   importLocalStorageData(data);
-  importIndexedDbData(data, "todo_lists");
+  try {
+    await importIndexedDbData(data, "todo_lists");
+  } catch (error) {
+    console.error("Error importing backup", error);
+    location.reload();
+  }
 }
 
 function importLocalStorageData(data) {
   storageRepository.clean();
   var configData = JSON.parse(data.config);
   configData.importing = true;
-  data.config = JSON.stringify(configData)
+  data.config = JSON.stringify(configData);
   storageRepository.load_json(data);
 }
 
-function importIndexedDbData(a_data, table) {
-  var data = a_data;
-  let db_req = dbRepository.open();
-  db_req.onsuccess = function (event) {
-    let db = event.target.result;
-    let request = dbRepository.clear(db, table);
-    request.onsuccess = function () {
-      importDbRecords(db, data, table);
-    };
-  };
-}
+async function importIndexedDbData(data, table) {
+  await dbRepository.clear(table);
 
-function importDbRecords(db, data_a, table) {
-  var keys, data;
-
-  if (table == "todo_lists") {
-    keys = Object.keys(data_a.todoLists);
-    data = data_a.todoLists;
-  } else if (table == "repeating_events") {
-    if (!('repeating_events' in data_a)) location.reload(); // if not exist is an old data, finish the import and reload
-    keys = Object.keys(data_a.repeating_events);
-    data = data_a.repeating_events;
-  } else {
-    keys = Object.keys(data_a.repeating_events_by_date);
-    data = data_a.repeating_events_by_date;
-  }
-
-  var i = keys.length;
-  var req;
-
-  if (i == 0) {
-    if (table == "todo_lists") {
-      importIndexedDbData(data_a, "repeating_events");
-    } else if (table == "repeating_events") {
-      importIndexedDbData(data_a, "repeating_events_by_date");
-    } else {
+  let source;
+  if (table === "todo_lists") {
+    source = data.todoLists;
+  } else if (table === "repeating_events") {
+    if (!("repeating_events" in data)) {
       location.reload();
+      return;
     }
+    source = data.repeating_events;
   } else {
-    while (i--) {
-      req = dbRepository.add(db, table, keys[i], data[keys[i]]);
-    }
-    req.onsuccess = function () {
-      if (table == "todo_lists") {
-        importIndexedDbData(data_a, "repeating_events");
-      } else if (table == "repeating_events") {
-        importIndexedDbData(data_a, "repeating_events_by_date");
-      } else {
-        location.reload();
-      }
-    };
+    source = data.repeating_events_by_date || {};
   }
+
+  const keys = Object.keys(source);
+  for (const key of keys) {
+    await dbRepository.add(table, key, source[key]);
+  }
+
+  if (table === "todo_lists") {
+    return importIndexedDbData(data, "repeating_events");
+  }
+  if (table === "repeating_events") {
+    return importIndexedDbData(data, "repeating_events_by_date");
+  }
+  location.reload();
 }

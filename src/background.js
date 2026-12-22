@@ -1,36 +1,91 @@
 "use strict";
 
-import { app, protocol, BrowserWindow, Menu, Tray, ipcMain, nativeImage } from "electron";
-import { createProtocol } from "vue-cli-plugin-electron-builder/lib";
-import installExtension, { VUEJS_DEVTOOLS } from "electron-devtools-installer";
+import { app, BrowserWindow, Menu, Tray, ipcMain, nativeImage, shell } from "electron";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+import AutoLaunch from "auto-launch";
+import config from "./mainConfig";
 
-const Config = require("electron-config");
-const config = new Config();
-
-const isDevelopment = process.env.NODE_ENV !== "production";
 const gotTheLock = app.requestSingleInstanceLock();
-const isServeMode = () => {
-  return process.env.WEBPACK_DEV_SERVER_URL;
-};
 
 let mainWindow = null;
 var tray = null;
 var trayContextMenu = null;
 var trayMenuTemplate = null;
 var SplashScreenIsHidden = true;
-const path = require("path");
 
-protocol.registerSchemesAsPrivileged([{ scheme: "app", privileges: { secure: true, standard: true, stream: true } }]);
+const publicDir = path.join(__dirname, "../../public");
+const rendererDevUrl = process.env.ELECTRON_RENDERER_URL;
+const rendererIndexPath = path.join(__dirname, "../renderer/index.html");
+const rendererEntryUrl = rendererDevUrl || pathToFileURL(rendererIndexPath).toString();
+
+function isAllowedExternalUrl(url) {
+  if (typeof url !== "string" || url.length > 2048) return false;
+  try {
+    const { protocol } = new URL(url);
+    return protocol === "http:" || protocol === "https:" || protocol === "mailto:";
+  } catch (e) {
+    return false;
+  }
+}
+
+function openExternalUrl(url) {
+  if (!isAllowedExternalUrl(url)) return;
+  shell.openExternal(url).catch(() => {});
+}
+
+function isInternalUrl(url) {
+  if (typeof url !== "string") return false;
+  if (rendererDevUrl) {
+    try {
+      return new URL(url).origin === new URL(rendererDevUrl).origin;
+    } catch (e) {
+      return false;
+    }
+  }
+  return url === rendererEntryUrl || url.startsWith(`${rendererEntryUrl}#`) || url.startsWith(`${rendererEntryUrl}?`);
+}
+
+function isTrustedSender(event) {
+  return Boolean(mainWindow && !mainWindow.isDestroyed() && event.sender === mainWindow.webContents);
+}
+
+function registerIpcHandlers() {
+  const handlers = {
+    "show-current-window": showCurrentWindow,
+    "is-windows-visible": isWindowsVisible,
+    "match-open-on-startup": matchOpenOnStartup,
+    "set-open-on-startup": setOpenOnStartup,
+    "set-run-in-background": setRunInBackground,
+    "set-tray-context-menu-label": setTrayContextMenuLabel,
+    "set-dark-tray-icon": setDarkTrayIcon,
+    "clear-config": clearConfig,
+  };
+
+  Object.entries(handlers).forEach(([channel, handler]) => {
+    ipcMain.on(channel, (event, ...args) => {
+      if (!isTrustedSender(event)) return;
+      handler(event, ...args);
+    });
+  });
+
+  ipcMain.on("open-external", (event, url) => {
+    if (!isTrustedSender(event)) return;
+    openExternalUrl(url);
+  });
+}
 
 async function createWindow() {
   let opts = {
     minWidth: 1000,
     minHeight: 600,
     show: !config.get("runInBackground"),
-    icon: path.join(__dirname, 'icon.png'),
+    icon: path.join(publicDir, "icon.png"),
     webPreferences: {
-      nodeIntegration: process.env.ELECTRON_NODE_INTEGRATION,
-      contextIsolation: false,
+      preload: path.join(__dirname, "../preload/index.js"),
+      nodeIntegration: false,
+      contextIsolation: true,
+      sandbox: true,
     },
   };
 
@@ -39,19 +94,22 @@ async function createWindow() {
   mainWindow = new BrowserWindow(opts);
   mainWindow.removeMenu();
 
-   mainWindow.webContents.setWindowOpenHandler((details) => {
-    require("electron").shell.openExternal(details.url);
-    return { action: 'deny' }
-  })
+  mainWindow.webContents.setWindowOpenHandler((details) => {
+    openExternalUrl(details.url);
+    return { action: "deny" };
+  });
 
-  ipcMain.on("show-current-window", showCurrentWindow);
-  ipcMain.on("is-windows-visible", isWindowsVisible);
-  ipcMain.on("match-open-on-startup", matchOpenOnStartup);
-  ipcMain.on("set-open-on-startup", setOpenOnStartup);
-  ipcMain.on("set-run-in-background", setRunInBackground);
-  ipcMain.on("set-tray-context-menu-label", setTrayContextMenuLabel);
-  ipcMain.on("set-dark-tray-icon", setDarkTrayIcon);
-  ipcMain.on("clear-config", clearConfig);
+  mainWindow.webContents.on("will-navigate", (event, url) => {
+    if (isInternalUrl(url)) return;
+    event.preventDefault();
+    openExternalUrl(url);
+  });
+
+  mainWindow.webContents.on("will-redirect", (event, url) => {
+    if (isInternalUrl(url)) return;
+    event.preventDefault();
+    openExternalUrl(url);
+  });
 
   if (typeof config.get("runInBackground") == "undefined") {
     config.set("runInBackground", true);
@@ -76,13 +134,12 @@ async function createWindow() {
     setTimeout(hideSplashScreen, 4500);
   });
 
-  if (process.env.WEBPACK_DEV_SERVER_URL) {
-    // Load the url of the dev server if in development mode
-    await mainWindow.loadURL(process.env.WEBPACK_DEV_SERVER_URL);
+  if (rendererDevUrl) {
+    // Load the Vite dev server URL in development mode.
+    await mainWindow.loadURL(rendererDevUrl);
     if (!process.env.IS_TEST) mainWindow.webContents.openDevTools();
   } else {
-    createProtocol("app");
-    mainWindow.loadURL("app://./index.html");
+    await mainWindow.loadFile(rendererIndexPath);
   }
 }
 
@@ -111,25 +168,18 @@ if (!gotTheLock) {
   app.on("activate", () => {
     if (BrowserWindow.getAllWindows().length === 0) {
       createWindow();
-    } else if (!app.dock.isVisible()) {
+    } else if (app.dock && !app.dock.isVisible()) {
       showWindow(mainWindow);
     }
   });
 
   app.on("ready", async () => {
+    registerIpcHandlers();
     createTray();
     createWindow();
-
-    if (isDevelopment && !process.env.IS_TEST) {
-      try {
-        await installExtension(VUEJS_DEVTOOLS);
-      } catch (e) {
-        console.error("Vue Devtools failed to install:", e.toString());
-      }
-    }
   });
 
-  if (isDevelopment) {
+  if (!app.isPackaged) {
     if (process.platform === "win32") {
       process.on("message", (data) => {
         if (data === "graceful-exit") {
@@ -163,16 +213,24 @@ function isWindowsVisible(event) {
   event.returnValue = win.isVisible();
 }
 
-function setOpenOnStartup(event, openOnStartup) {
-  let AutoLaunch = require("auto-launch");
-  let autoLauncher = new AutoLaunch({
+function getAutoLauncher() {
+  return new AutoLaunch({
     name: "WeekToDo Planner",
     path: app.getPath("exe"),
   });
-  if (openOnStartup) {
-    autoLauncher.enable();
-  } else {
-    autoLauncher.disable();
+}
+
+async function setOpenOnStartup(event, openOnStartup) {
+  if (typeof openOnStartup !== "boolean") return;
+  try {
+    const autoLauncher = getAutoLauncher();
+    if (openOnStartup) {
+      await autoLauncher.enable();
+    } else {
+      await autoLauncher.disable();
+    }
+  } catch (error) {
+    console.error("Failed to update launch on startup setting", error);
   }
 }
 
@@ -181,44 +239,44 @@ function clearConfig() {
 }
 
 function setRunInBackground(event, runInBackground) {
+  if (typeof runInBackground !== "boolean") return;
   config.set("runInBackground", runInBackground);
 }
 
 function setDarkTrayIcon(event, darkTrayIcon) {
+  if (typeof darkTrayIcon !== "boolean") return;
   config.set("darkTrayIcon", darkTrayIcon);
-  tray.setImage(creatTrayIconPath());
+  if (tray) tray.setImage(createTrayIconPath());
 }
 
 function setTrayContextMenuLabel(event, labels) {
-  config.set("openLabel", labels.open);
-  config.set("quitLabel", labels.quit);
-  trayMenuTemplate[0].label = labels.open;
-  trayMenuTemplate[1].label = labels.quit;
+  if (!labels || typeof labels.open !== "string" || typeof labels.quit !== "string") return;
+  const openLabel = labels.open.slice(0, 100);
+  const quitLabel = labels.quit.slice(0, 100);
+  config.set("openLabel", openLabel);
+  config.set("quitLabel", quitLabel);
+  if (!trayMenuTemplate || !tray) return;
+  trayMenuTemplate[0].label = openLabel;
+  trayMenuTemplate[1].label = quitLabel;
   const menu = Menu.buildFromTemplate(trayMenuTemplate);
   tray.setContextMenu(menu);
 }
 
-function matchOpenOnStartup(event, openOnStartup) {
-  let AutoLaunch = require("auto-launch");
-  let autoLauncher = new AutoLaunch({
-    name: "WeekToDo Planner",
-    path: app.getPath("exe"),
-  });
-
-  autoLauncher
-    .isEnabled()
-    .then((isEnabled) => {
-      if (openOnStartup != isEnabled) {
-        if (openOnStartup) {
-          autoLauncher.enable();
-        } else {
-          autoLauncher.disable();
-        }
+async function matchOpenOnStartup(event, openOnStartup) {
+  if (typeof openOnStartup !== "boolean") return;
+  try {
+    const autoLauncher = getAutoLauncher();
+    const isEnabled = await autoLauncher.isEnabled();
+    if (openOnStartup !== isEnabled) {
+      if (openOnStartup) {
+        await autoLauncher.enable();
+      } else {
+        await autoLauncher.disable();
       }
-    })
-    .catch(function (err) {
-      throw err;
-    });
+    }
+  } catch (error) {
+    console.error("Failed to match launch on startup setting", error);
+  }
 }
 
 function showWindow(window) {
@@ -249,7 +307,7 @@ function createTray() {
     config.set("darkTrayIcon", false);
   }
 
-  var iconPath = creatTrayIconPath();
+  var iconPath = createTrayIconPath();
   tray = new Tray(iconPath);
 
   if (!config.get("openLabel")) {
@@ -285,20 +343,17 @@ function createTray() {
   });
 }
 
-function creatTrayIconPath() {
-  const path = require("path");
+function createTrayIconPath() {
   const darkPrefix = config.get("darkTrayIcon") ? "Dark" : "";
 
   var iconPath;
   if (process.platform === "win32") {
     app.setAppUserModelId("WeekToDo");
-    iconPath = path.join(__dirname, `/trayIcon${darkPrefix}.ico`);
+    iconPath = path.join(publicDir, `trayIcon${darkPrefix}.ico`);
   } else if (process.platform === "darwin") {
-    iconPath = nativeImage.createFromPath(path.join(__dirname, `/trayIcon${darkPrefix}.png`));
+    iconPath = nativeImage.createFromPath(path.join(publicDir, `trayIcon${darkPrefix}.png`));
   } else {
-    iconPath = isServeMode()
-      ? path.join(__dirname, `/bundled/trayIcon${darkPrefix}@3x.png`)
-      : path.join(__dirname, `/trayIcon${darkPrefix}@3x.png`);
+    iconPath = path.join(publicDir, `trayIcon${darkPrefix}@3x.png`);
   }
   return iconPath;
 }

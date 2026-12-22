@@ -1,7 +1,7 @@
 <template>
   <div class="row">
     <div class="col-md-4">
-      <img class="logo info-image" src="WeekToDo-Logo-Color.svg" alt="WeekToDo" title="WeekToDo Logo" width="110" />
+      <img class="logo info-image" :src="'WeekToDo-Logo-Color.svg'" alt="WeekToDo" title="WeekToDo Logo" width="110" />
     </div>
     <div class="col-md-8">
       <div>
@@ -12,7 +12,7 @@
           <select
             id="wizard-language"
             class="col-sm-9 form-select"
-            aria-label="Default select example"
+            :aria-label="$t('settings.language')"
             v-model="language"
             @change="changeLanguage"
           >
@@ -52,13 +52,14 @@
 
 <script>
 import configRepository from "../../repositories/configRepository";
+import electronBridge, { isElectron } from "../../helpers/electronBridge";
+import { setLocale } from "../../i18n";
 
 export default {
   name: "languageView",
   data() {
     return {
       language: this.$store.getters.config.language,
-      isElectron: require("is-electron"),
     };
   },
   methods: {
@@ -66,11 +67,10 @@ export default {
       this.$nextTick(function () {
         this.$store.commit("updateConfig", { val: this.language, key: "language" });
         configRepository.update(this.$store.getters.config);
-        this.$i18n.locale = this.language;
+        setLocale(this.language);
 
-        if (this.isElectron()) {
-          const { ipcRenderer } = require("electron");
-          ipcRenderer.send("set-tray-context-menu-label", { open: this.$t("ui.open"), quit: this.$t("ui.quit") });
+        if (isElectron()) {
+          electronBridge.setTrayContextMenuLabel({ open: this.$t("ui.open"), quit: this.$t("ui.quit") });
         }
       });
     },

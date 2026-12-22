@@ -18,8 +18,9 @@
       </div>
     </div>
     <i v-show="!editing" class="bi-three-dots-vertical header-menu-icons dropdown-toggle-split align-self-center"
-      type="button" data-bs-toggle="dropdown"></i>
-    <ul class="dropdown-menu" aria-labelledby="btnTaskOptionMenu">
+      type="button" data-bs-toggle="dropdown" :title="$t('ui.moreOptions')" :aria-label="$t('ui.moreOptions')"
+      v-keyboard-click></i>
+    <ul class="dropdown-menu" :aria-label="$t('ui.moreOptions')">
       <li>
         <button class="dropdown-item" type="button" @click="newTask">
           <i class="bi-plus-lg"></i> <span>{{ $t('ui.newTask') }}</span>
@@ -65,7 +66,7 @@
 </template>
 
 <script>
-import moment from "moment";
+import dayjs, { parseDateId, toDayjsLocale } from "../helpers/dayjs";
 import toDoListRepository from "../repositories/toDoListRepository";
 import customToDoListIdsRepository from "../repositories/customToDoListIdsRepository";
 import notifications from "../helpers/notifications";
@@ -119,7 +120,7 @@ export default {
 
     },
     moments: function (date) {
-      return moment(date);
+      return parseDateId(date);
     },
     updateTodoList: function (todoListId, TodoList) {
       notifications.refreshDayNotifications(this, todoListId);
@@ -169,7 +170,7 @@ export default {
     },
     copyListTasksToClipboard: async function () {
       await navigator.clipboard.writeText(this.todoListToString());
-      let toast = new Toast(document.getElementById("copiedTaskToClipboard"));
+      let toast = Toast.getOrCreateInstance(document.getElementById("copiedTaskToClipboard"));
       toast.show();
     },
     todoListToString: function () {
@@ -190,13 +191,13 @@ export default {
   },
   computed: {
     is_today: function () {
-      return moment().format("YYYYMMDD") == this.id;
+      return dayjs().format("YYYYMMDD") == this.id;
     },
     todo_list_name: function () {
       return this.$store.getters.cTodoListIds[this.cTodoListIndex].listName;
     },
     language: function () {
-      return this.$store.getters.config.language;
+      return toDayjsLocale(this.$store.getters.config.language);
     },
   },
 };

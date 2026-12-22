@@ -1,5 +1,5 @@
 import { rrulestr } from "rrule";
-import moment from "moment";
+import dayjs from "../../helpers/dayjs";
 
 const state = {
   repeatingEventDateCache: {},
@@ -23,10 +23,10 @@ const mutations = {
     for (const [id, re] of Object.entries(repeatingEventList)) {
       const rule = rrulestr(re.repeating_rule);
       rule.between(today, future_date).forEach((date) => {
-        if (state.repeatingEventDateCache[moment.utc(date).format("YYYYMMDD")]) {
-          state.repeatingEventDateCache[moment.utc(date).format("YYYYMMDD")].push(id);
+        if (state.repeatingEventDateCache[dayjs.utc(date).format("YYYYMMDD")]) {
+          state.repeatingEventDateCache[dayjs.utc(date).format("YYYYMMDD")].push(id);
         } else {
-          state.repeatingEventDateCache[moment.utc(date).format("YYYYMMDD")] = [id];
+          state.repeatingEventDateCache[dayjs.utc(date).format("YYYYMMDD")] = [id];
         }
       });
     }
@@ -37,10 +37,10 @@ const mutations = {
     future_date.setFullYear(today.getFullYear() + 10);
     const rule = rrulestr(re.repeating_rule);
     rule.between(today, future_date).forEach((date) => {
-      if (state.repeatingEventDateCache[moment.utc(date).format("YYYYMMDD")]) {
-        state.repeatingEventDateCache[moment.utc(date).format("YYYYMMDD")].push(re.id);
+      if (state.repeatingEventDateCache[dayjs.utc(date).format("YYYYMMDD")]) {
+        state.repeatingEventDateCache[dayjs.utc(date).format("YYYYMMDD")].push(re.id);
       } else {
-        state.repeatingEventDateCache[moment.utc(date).format("YYYYMMDD")] = [re.id];
+        state.repeatingEventDateCache[dayjs.utc(date).format("YYYYMMDD")] = [re.id];
       }
     });
   },

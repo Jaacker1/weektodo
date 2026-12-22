@@ -17,7 +17,14 @@
             'full-screen-divider': hideBottomListContainer,
           }"
         >
-          <i class="bi-chevron-left slider-btn" ref="weekLeft" @click="weekMoveLeft"></i>
+          <i
+            class="bi-chevron-left slider-btn"
+            ref="weekLeft"
+            @click="weekMoveLeft"
+            :title="$t('ui.previousWeek')"
+            :aria-label="$t('ui.previousWeek')"
+            v-keyboard-click
+          ></i>
           <div class="todo-slider weekdays" ref="weekListContainer">
             <to-do-list
               v-for="date in dates_array"
@@ -28,7 +35,14 @@
             >
             </to-do-list>
           </div>
-          <i class="bi-chevron-right slider-btn" ref="weekRight" @click="weekMoveRight"></i>
+          <i
+            class="bi-chevron-right slider-btn"
+            ref="weekRight"
+            @click="weekMoveRight"
+            :title="$t('ui.nextWeek')"
+            :aria-label="$t('ui.nextWeek')"
+            v-keyboard-click
+          ></i>
         </div>
 
         <div
@@ -45,21 +59,29 @@
               class="bi-chevron-up move-to-center-up divider-icons"
               @click="setDividerPosition(1)"
               :title="$t('ui.restorePanel')"
+              :aria-label="$t('ui.restorePanel')"
+              v-keyboard-click
             ></i>
             <i
               class="bi-chevron-up move-to-corner-up divider-icons"
               @click="setDividerPosition(2)"
               :title="$t('ui.maximizeListPanel')"
+              :aria-label="$t('ui.maximizeListPanel')"
+              v-keyboard-click
             ></i>
             <i
               class="bi-chevron-down move-to-center-down divider-icons"
               @click="setDividerPosition(1)"
               :title="$t('ui.restorePanel')"
+              :aria-label="$t('ui.restorePanel')"
+              v-keyboard-click
             ></i>
             <i
               class="bi-chevron-down move-to-corner-down divider-icons"
               @click="setDividerPosition(0)"
               :title="$t('ui.maximizeCalendarPanel')"
+              :aria-label="$t('ui.maximizeCalendarPanel')"
+              v-keyboard-click
             ></i>
           </div>
         </div>
@@ -79,6 +101,9 @@
             :style="{
               visibility: cTodoList.length > customColumns ? 'visible' : 'hidden',
             }"
+            :title="$t('ui.scrollLeft')"
+            :aria-label="$t('ui.scrollLeft')"
+            v-keyboard-click
           ></i>
           <div class="todo-slider slides" ref="customListContainer">
             <to-do-list
@@ -97,12 +122,15 @@
             :style="{
               visibility: cTodoList.length > customColumns ? 'visible' : 'hidden',
             }"
+            :title="$t('ui.scrollRight')"
+            :aria-label="$t('ui.scrollRight')"
+            v-keyboard-click
           ></i>
         </div>
 
         <div v-show="!showCustomList && !showCalendar" style="margin: auto">
-          <img v-if="darkTheme" src="img/WeekToDoDarkLogo.webp" />
-          <img v-else src="img/WeekToDoLightLogo.webp" />
+          <img v-if="darkTheme" :src="'img/WeekToDoDarkLogo.webp'" alt="WeekToDo" />
+          <img v-else :src="'img/WeekToDoLightLogo.webp'" alt="WeekToDo" />
         </div>
       </div>
 
@@ -152,35 +180,38 @@
 </template>
 
 <script>
+import { defineAsyncComponent } from "vue";
 import toDoList from "./components/toDoList";
-import moment from "moment";
+import dayjs, { parseConfigDate, parseDateId, toDayjs } from "./helpers/dayjs";
 import sideBar from "./components/layout/sideBar";
 import customToDoListIdsRepository from "./repositories/customToDoListIdsRepository";
-import removeCustomList from "./components/comfirmModals/removeCustomList";
-import configModal from "./views/configModal";
 import splashScreen from "./components/splashScreen";
 import configRepository from "./repositories/configRepository";
-import aboutModal from "./views/aboutModal";
-import donateModal from "./views/donateModal";
-import welcomeModal from "./views/welcomeModal";
-import toDoModal from "./views/toDoModal/toDoModal";
-import tipsModal from "./views/tipsModal";
 import { Modal, Toast } from "bootstrap";
+import axios from "axios";
 import migrations from "./migrations/migrations";
-import version_json from "../public/version.json";
-import isElectron from "is-electron";
-import taskHelper from "./helpers/tasksHelper";
+import version_json from "./version.json";
+import electronBridge, { isElectron } from "./helpers/electronBridge";
 import notifications from "./helpers/notifications";
-import clearDataModal from "./components/comfirmModals/clearDataModal.vue";
-import clearListModal from "./components/comfirmModals/clearListModal.vue";
-import importingModal from "./views/importingModal.vue";
-import RecurrentEventsModal from "./views/RecurrentEventsModal.vue";
 import repeatingEventRepository from "./repositories/repeatingEventRepository";
 import toDoListRepository from "./repositories/toDoListRepository";
-import ReorderCustomListsModal from "./views/ReorderCustomListsModal.vue";
 import toastMessage from "./components/toastMessage";
 import activeToDo from "./components/activeToDo.vue";
 import tasksHelper from "./helpers/tasksHelper";
+import { setLocale } from "./i18n";
+
+const removeCustomList = defineAsyncComponent(() => import("./components/confirmModals/removeCustomList"));
+const configModal = defineAsyncComponent(() => import("./views/configModal"));
+const aboutModal = defineAsyncComponent(() => import("./views/aboutModal"));
+const donateModal = defineAsyncComponent(() => import("./views/donateModal"));
+const welcomeModal = defineAsyncComponent(() => import("./views/welcomeModal"));
+const toDoModal = defineAsyncComponent(() => import("./views/toDoModal/toDoModal"));
+const tipsModal = defineAsyncComponent(() => import("./views/tipsModal"));
+const clearDataModal = defineAsyncComponent(() => import("./components/confirmModals/clearDataModal.vue"));
+const clearListModal = defineAsyncComponent(() => import("./components/confirmModals/clearListModal.vue"));
+const importingModal = defineAsyncComponent(() => import("./views/importingModal.vue"));
+const RecurrentEventsModal = defineAsyncComponent(() => import("./views/RecurrentEventsModal.vue"));
+const ReorderCustomListsModal = defineAsyncComponent(() => import("./views/ReorderCustomListsModal.vue"));
 
 export default {
   name: "App",
@@ -208,10 +239,11 @@ export default {
       selected_date: null,
       cTodoList: this.$store.getters.cTodoListIds,
       calendarHeight: "calc(50% - 50px)",
-      ipcRenderer: null,
       initialLoadCompleted: false,
       initialListToLoad: 0,
       initialListLoaded: 0,
+      initialChecksRegistered: false,
+      splashTimeout: null,
     };
   },
   beforeCreate() {
@@ -220,12 +252,14 @@ export default {
       migrations.migrate();
     }
 
-    if (Notification.permission !== "denied") {
+    if (Notification.permission === "default") {
       Notification.requestPermission();
     }
     this.$store.commit("loadCustomTodoListsIds", customToDoListIdsRepository.load());
     this.$store.commit("loadConfig", configRepository.load());
-    this.$i18n.locale = this.$store.getters.config.language;
+    const language = this.$store.getters.config.language;
+    setLocale(language);
+    document.documentElement.lang = language;
 
     this.$store.dispatch("loadAllRepeatingEvent").then(
       function () {
@@ -233,7 +267,7 @@ export default {
         let totalCustomListCount = this.$store.getters.cTodoListIds.length;
         this.initialListToLoad = totalDaysCount + totalCustomListCount;
         this.deleteOldRepeatingEvents();
-        this.selected_date = moment().format("YYYYMMDD");
+        this.selected_date = dayjs().format("YYYYMMDD");
         this.$nextTick(() => {
           this.weekResetScroll();
         });
@@ -245,17 +279,11 @@ export default {
     this.$refs.weekListContainer.scrollLeft = this.todoListWidth();
     this.calendarHeight = this.$store.getters.config.calendarHeight;
     window.addEventListener("resize", this.weekResetScroll);
-    document.onreadystatechange = () => {
-      if (document.readyState == "complete") {
-        setTimeout(this.hideSplash, 4500);
-      }
-    };
+    document.onreadystatechange = this.handleDocumentReadyStateChange;
 
     if (isElectron()) {
-      const { ipcRenderer } = require("electron");
-      this.ipcRenderer = ipcRenderer;
-      if (this.$store.getters.config.firstTimeOpen) this.ipcRenderer.send("show-current-window");
-      this.ipcRenderer.send("match-open-on-startup", this.$store.getters.config.openOnStartup);
+      if (this.$store.getters.config.firstTimeOpen) electronBridge.showCurrentWindow();
+      electronBridge.matchOpenOnStartup(this.$store.getters.config.openOnStartup);
     }
 
     if (this.$store.getters.config.importing) {
@@ -268,9 +296,26 @@ export default {
 
     this.resetAppOnDayChange();
   },
+  beforeUnmount() {
+    window.removeEventListener("resize", this.weekResetScroll);
+    document.removeEventListener("mousemove", this.resizerMouseMoveHandler);
+    document.removeEventListener("mouseup", this.resizerMouseUpHandler);
+    clearTimeout(this.splashTimeout);
+    if (document.onreadystatechange === this.handleDocumentReadyStateChange) {
+      document.onreadystatechange = null;
+    }
+    if (this.initialChecksRegistered) {
+      electronBridge.removeInitialChecksListener();
+    }
+  },
   methods: {
+    handleDocumentReadyStateChange: function () {
+      if (document.readyState === "complete") {
+        this.splashTimeout = setTimeout(this.hideSplash, 4500);
+      }
+    },
     weekMoveLeft: function () {
-      this.selected_date = moment(this.selected_date).subtract(1, "d").format("YYYYMMDD");
+      this.selected_date = parseDateId(this.selected_date).subtract(1, "d").format("YYYYMMDD");
       this.$refs.weekListContainer.scrollLeft = this.todoListWidth() * 2;
       this.$refs.weekListContainer.scroll({
         left: this.$refs.weekListContainer.scrollLeft - this.todoListWidth(),
@@ -279,7 +324,7 @@ export default {
       });
     },
     weekMoveRight: function () {
-      this.selected_date = moment(this.selected_date).add(1, "d").format("YYYYMMDD");
+      this.selected_date = parseDateId(this.selected_date).add(1, "d").format("YYYYMMDD");
       this.$refs.weekListContainer.scrollLeft = 0;
       this.$refs.weekListContainer.scroll({
         left: this.$refs.weekListContainer.scrollLeft + this.todoListWidth(),
@@ -289,7 +334,7 @@ export default {
     },
     deleteOldRepeatingEvents: function () {
       for (const event of Object.entries(this.$store.getters.repeatingEventList)) {
-        if (moment(event[1].end_date).isBefore(moment())) {
+        if (toDayjs(event[1].end_date).isBefore(dayjs())) {
           repeatingEventRepository.remove(event[0]);
           this.$store.commit("removeRepeatingEvent", event[0]);
         }
@@ -326,12 +371,11 @@ export default {
       });
     },
     isElectron: function () {
-      let isElectron = require("is-electron");
       return isElectron();
     },
     hideSplash: function () {
       if (this.isElectron()) {
-        if (this.ipcRenderer.sendSync("is-windows-visible")) {
+        if (electronBridge.isWindowVisible()) {
           this.$refs.splash.hideSplash();
         }
       } else {
@@ -343,7 +387,7 @@ export default {
       }
     },
     showWelcomeModal: function () {
-      let modal = new Modal(document.getElementById("welcomeModal"), {
+      let modal = Modal.getOrCreateInstance(document.getElementById("welcomeModal"), {
         backdrop: "static",
       });
       modal.show();
@@ -383,7 +427,7 @@ export default {
       configRepository.update(this.$store.getters.config);
     },
     refreshTodayNotifications: function () {
-      notifications.refreshDayNotifications(this, moment().format("YYYYMMDD"));
+      notifications.refreshDayNotifications(this, dayjs().format("YYYYMMDD"));
     },
     todoListMounted: function () {
       this.methodsAfterInitialLoad();
@@ -396,14 +440,14 @@ export default {
           if (this.$store.getters.config.moveOldTasks) {
             this.moveOldTasksToToday().then(() => {
               this.refreshTodayNotifications();
-              this.$store.commit("updateConfig", { val: moment().format("YYYYMMDD"), key: "lastDayOpened" });
+              this.$store.commit("updateConfig", { val: dayjs().format("YYYYMMDD"), key: "lastDayOpened" });
               configRepository.update(this.$store.getters.config);
               if (isElectron()) this.showInitialNotification();
             });
           } else {
             this.refreshTodayNotifications();
             if (isElectron()) this.showInitialNotification();
-            this.$store.commit("updateConfig", { val: moment().format("YYYYMMDD"), key: "lastDayOpened" });
+            this.$store.commit("updateConfig", { val: dayjs().format("YYYYMMDD"), key: "lastDayOpened" });
             configRepository.update(this.$store.getters.config);
           }
         }
@@ -411,14 +455,15 @@ export default {
     },
     showInitialNotification: function () {
       if (!(this.$store.getters.config.notificationOnStartup && !this.$store.getters.config.firstTimeOpen)) return;
+      if (typeof Notification === "undefined" || Notification.permission !== "granted") return;
       setTimeout(
         function () {
           new Notification("WeekToDo", {
             body: this.initialNotificationText(),
-            icon: "/favicon.ico",
+            icon: "favicon.ico",
             silent: true,
           }).onclick = () => {
-            this.ipcRenderer.send("show-current-window");
+            electronBridge.showCurrentWindow();
             setTimeout(() => {
               if (document.getElementById("splashScreen")) {
                 document.getElementById("splashScreen").classList.add("hiddenSplashScreen");
@@ -431,30 +476,30 @@ export default {
       );
     },
     initialNotificationText: function () {
-      let yesterdayTasks = this.$store.getters.todoLists[moment().subtract(1, "d").format("YYYYMMDD")];
-      let todayTasks = this.$store.getters.todoLists[moment().format("YYYYMMDD")];
+      let yesterdayTasks = this.$store.getters.todoLists[dayjs().subtract(1, "d").format("YYYYMMDD")];
+      let todayTasks = this.$store.getters.todoLists[dayjs().format("YYYYMMDD")];
 
-      let yesterayPendingTasksCount = taskHelper.pendingTasksCount(yesterdayTasks);
-      let todayPendingTasksCount = taskHelper.pendingTasksCount(todayTasks);
+      let yesterdayPendingTasksCount = tasksHelper.pendingTasksCount(yesterdayTasks);
+      let todayPendingTasksCount = tasksHelper.pendingTasksCount(todayTasks);
 
-      if (yesterayPendingTasksCount == 0 && todayPendingTasksCount == 0) {
+      if (yesterdayPendingTasksCount == 0 && todayPendingTasksCount == 0) {
         return this.$t("notifications.noPendingTasksToday");
-      } else if (yesterayPendingTasksCount == 0) {
+      } else if (yesterdayPendingTasksCount == 0) {
         return this.$t("notifications.pendingTasksToday", [todayPendingTasksCount]);
       } else if (todayPendingTasksCount == 0) {
-        return this.$t("notifications.pendingTasksYesterday", [yesterayPendingTasksCount]);
+        return this.$t("notifications.pendingTasksYesterday", [yesterdayPendingTasksCount]);
       } else {
-        return this.$t("notifications.pendingTasksYesterdayAndToday", [yesterayPendingTasksCount, todayPendingTasksCount]);
+        return this.$t("notifications.pendingTasksYesterdayAndToday", [yesterdayPendingTasksCount, todayPendingTasksCount]);
       }
     },
     resetAppOnDayChange: function () {
-      var x = new moment();
-      var y = new moment().add(1, "d").startOf("date");
-      var duration = moment.duration(y.diff(x)).asMilliseconds();
+      var x = dayjs();
+      var y = dayjs().add(1, "d").startOf("day");
+      var duration = dayjs.duration(y.diff(x)).asMilliseconds();
 
       setTimeout(
         function () {
-          if (isElectron() && !this.ipcRenderer.sendSync("is-windows-visible")) {
+          if (isElectron() && !electronBridge.isWindowVisible()) {
             window.location.reload();
           }
           this.refreshTodayNotifications();
@@ -464,30 +509,26 @@ export default {
       );
     },
     moveOldTasksToToday: async function () {
-      var promise = new Promise((resolve) => {
-        var todayListId = moment().format("YYYYMMDD");
-        let daysBefore = moment().diff(moment(this.$store.getters.config.lastDayOpened), "days");
-        if (daysBefore == 0) daysBefore = 7;
-        for (let i = 1; i <= daysBefore; i++) {
-          let listId = moment().subtract(i, "d").format("YYYYMMDD");
-          this.$store.dispatch("loadTodoLists", listId).then(() => {
-            this.$store.commit("moveUndoneItems", { origenId: listId, destinyId: todayListId });
-            toDoListRepository.update(listId, this.$store.getters.todoLists[listId]);
-            if (this.$store.getters.config.autoReorderTasks) {
-              toDoListRepository.update(
-                todayListId,
-                tasksHelper.reorderTasksList(this.$store.getters.todoLists[todayListId])
-              );
-            } else {
-              toDoListRepository.update(todayListId, this.$store.getters.todoLists[todayListId]);
-            }
-            if (i == daysBefore) {
-              resolve("done!");
-            }
-          });
+      var todayListId = dayjs().format("YYYYMMDD");
+      const lastDayOpened = parseConfigDate(this.$store.getters.config.lastDayOpened);
+      if (!lastDayOpened.isValid()) return;
+      let daysBefore = dayjs().startOf("day").diff(lastDayOpened.startOf("day"), "days");
+      if (daysBefore <= 0) return;
+
+      for (let i = 1; i <= daysBefore; i++) {
+        let listId = dayjs().subtract(i, "d").format("YYYYMMDD");
+        await this.$store.dispatch("loadTodoLists", listId);
+        this.$store.commit("moveUndoneItems", { origenId: listId, destinyId: todayListId });
+        toDoListRepository.update(listId, this.$store.getters.todoLists[listId]);
+        if (this.$store.getters.config.autoReorderTasks) {
+          toDoListRepository.update(
+            todayListId,
+            tasksHelper.reorderTasksList(this.$store.getters.todoLists[todayListId])
+          );
+        } else {
+          toDoListRepository.update(todayListId, this.$store.getters.todoLists[todayListId]);
         }
-      });
-      return promise;
+      }
     },
     setDividerPosition: function (position) {
       this.$nextTick(function () {
@@ -503,70 +544,78 @@ export default {
       if (version_json.version != this.$store.getters.config.version) {
         this.$store.commit("updateConfig", { val: version_json.version, key: "version" });
         configRepository.update(this.$store.getters.config);
-        var toast = new Toast(document.getElementById("versionChanges"));
+        var toast = Toast.getOrCreateInstance(document.getElementById("versionChanges"));
         toast.show();
       }
     },
     checkForUpdates: function () {
       if (this.isElectron() && this.$store.getters.config.checkUpdates) {
-        const axios = require("axios").default;
         axios
           .get("https://app.weektodo.me/version.json")
           .then((response) => this.showNewVersionToast(response))
-          .catch((error) => console.log(error.message));
+          .catch((error) => console.error(error.message));
       }
+    },
+    handleInitialChecks: function () {
+      this.checkVersion();
+      this.checkForUpdates();
     },
     checksOnLoadApp: function () {
       if (this.isElectron()) {
-        require("electron").ipcRenderer.on("initial-checks", () => {
-          this.checkVersion();
-          this.checkForUpdates();
-        });
+        if (!this.initialChecksRegistered) {
+          this.initialChecksRegistered = true;
+          electronBridge.onInitialChecks(this.handleInitialChecks);
+        }
       } else {
         this.checkVersion();
       }
     },
     showNewVersionToast: function (response) {
       if (response.data.version != version_json.version) {
-        var toast = new Toast(document.getElementById("newVersionAvailable"));
+        var toast = Toast.getOrCreateInstance(document.getElementById("newVersionAvailable"));
         toast.show();
       }
     },
     downloadNewVersion: function () {
-      let isElectron = require("is-electron");
-      if (isElectron()) {
-        require("electron").shell.openExternal("https://weektodo.me", "_blank");
-      } else {
-        window.open("https://weektodo.me", "_blank");
-      }
+      electronBridge.openExternal("https://weektodo.me");
     },
     seeChangeLog: function () {
-      window.open("https://weektodo.me/changelog", "_blank");
+      electronBridge.openExternal("https://weektodo.me/changelog");
     },
     syncElectronConfig: function () {
-      const { ipcRenderer } = require("electron");
-      ipcRenderer.send("set-tray-context-menu-label", { open: this.$t("ui.open"), quit: this.$t("ui.quit") });
-      ipcRenderer.send("set-open-on-startup", this.$store.getters.config.openOnStartup);
-      ipcRenderer.send("set-run-in-background", this.$store.getters.config.runInBackground);
-      ipcRenderer.send("set-dark-tray-icon", this.$store.getters.config.darkTrayIcon);
+      electronBridge.setTrayContextMenuLabel({ open: this.$t("ui.open"), quit: this.$t("ui.quit") });
+      electronBridge.setOpenOnStartup(this.$store.getters.config.openOnStartup);
+      electronBridge.setRunInBackground(this.$store.getters.config.runInBackground);
+      electronBridge.setDarkTrayIcon(this.$store.getters.config.darkTrayIcon);
+    },
+  },
+  watch: {
+    currentLanguage: function (locale) {
+      setLocale(locale);
+      document.documentElement.lang = locale;
+    },
+    dates_array: {
+      immediate: true,
+      handler: function (dates_array) {
+        this.$store.commit("updateSelectedDates", dates_array);
+      },
     },
   },
   computed: {
     dates_array: function () {
       if (!this.selected_date) return [];
-      var dates_array = [moment(this.selected_date).subtract(1, "d").format("YYYYMMDD"), this.selected_date];
+      var dates_array = [parseDateId(this.selected_date).subtract(1, "d").format("YYYYMMDD"), this.selected_date];
 
       for (let i = 1; i < this.columns; i++) {
-        dates_array.push(moment(this.selected_date).add(i, "d").format("YYYYMMDD"));
+        dates_array.push(parseDateId(this.selected_date).add(i, "d").format("YYYYMMDD"));
       }
 
       if (this.$store.getters.config.startCalendarYesterday) {
-        dates_array.unshift(moment(this.selected_date).subtract(2, "d").format("YYYYMMDD"));
+        dates_array.unshift(parseDateId(this.selected_date).subtract(2, "d").format("YYYYMMDD"));
       } else {
-        dates_array.push(moment(this.selected_date).add(this.columns, "d").format("YYYYMMDD"));
+        dates_array.push(parseDateId(this.selected_date).add(this.columns, "d").format("YYYYMMDD"));
       }
 
-      this.$store.commit("updateSelectedDates", dates_array);
       return dates_array;
     },
     showCustomList: function () {
@@ -586,6 +635,9 @@ export default {
     },
     darkTheme: function () {
       return this.$store.getters.config.darkTheme;
+    },
+    currentLanguage: function () {
+      return this.$store.getters.config.language;
     },
     resizableStyle: function () {
       if (this.showCalendar && this.showCustomList) {
@@ -630,7 +682,7 @@ export default {
 </script>
 
 <style lang="scss">
-@import "/src/assets/style/globalVars.scss";
+@use "./assets/style/globalVars.scss" as *;
 
 body {
   line-height: unset !important;

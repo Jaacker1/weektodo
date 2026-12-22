@@ -1,5 +1,5 @@
 import configRepository from "../repositories/configRepository";
-import moment from "moment";
+import dayjs from "../helpers/dayjs";
 
 export default {
   migrate() {
@@ -49,7 +49,7 @@ function runInBackground() {
   if (!("runInBackground" in config)) {
     config["runInBackground"] = true;
     config["moveOldTasks"] = true;
-    config["dateToShowInitialDonateModal"] = moment().add(15, "d").format("YYYY-MM-DD");
+    config["dateToShowInitialDonateModal"] = dayjs().add(15, "d").format("YYYY-MM-DD");
     config["InitialDonateModalShown"] = false;
     configRepository.update(config);
   }
@@ -99,7 +99,7 @@ function v2_1_0() {
 function v2_2_0() {
   let config = configRepository.load();
   if (!("lastDayOpened" in config)) {
-    config["lastDayOpened"] = moment().format("YYYY-MM-DD");
+    config["lastDayOpened"] = dayjs().format("YYYY-MM-DD");
     configRepository.update(config);
   }
 }

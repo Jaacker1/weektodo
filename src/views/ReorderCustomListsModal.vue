@@ -4,7 +4,7 @@
       <div class="modal-content">
         <div class="modal-header">
           <h5 class="modal-title">{{ $t('ui.reorderCustomLists') }}</h5>
-          <i class="bi-x close-modal" data-bs-dismiss="modal"></i>
+          <i class="bi-x close-modal" data-bs-dismiss="modal" role="button" tabindex="0" :title="$t('todoDetails.close')" :aria-label="$t('todoDetails.close')" v-keyboard-click></i>
         </div>
         <div class="modal-body">
           <ul class="custom-lists">
@@ -67,7 +67,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import "/src/assets/style/globalVars.scss";
+@use "../assets/style/globalVars.scss" as *;
 
 .modal-dialog {
   max-width: 370px;

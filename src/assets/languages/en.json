@@ -139,6 +139,14 @@
     "themeText": "You can select between light and dark theme according to your preference."
   },
   "ui": {
+    "loading": "Loading...",
+    "moreOptions": "More options",
+    "openMenu": "Open menu",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "noColor": "No color",
     "rmList": "Delete List",
     "rmListConfirm": "Are you sure you want to delete the list",
     "repeatingTaskRemoveConfirm": "Are you sure you want to delete this recurring task ?",

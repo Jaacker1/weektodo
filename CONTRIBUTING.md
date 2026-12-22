@@ -27,7 +27,7 @@ If you want to understand how WeekToDo works or want to debug an issue, you'll w
 
 ## Installing Prerequisites
 
-You'll need git, a recent version of [Node.JS](https://nodejs.org/en/) (currently v16.X is recommended), [Yarn](https://yarnpkg.com/) and [Electron](https://www.electronjs.org/).
+You'll need git, [Node.JS](https://nodejs.org/en/) 22.13 or newer (v24 LTS recommended), [Yarn](https://yarnpkg.com/) and [Electron](https://www.electronjs.org/).
 
 ```
 git clone https://github.com/manuelernestog/weektodo

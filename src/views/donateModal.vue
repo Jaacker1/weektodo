@@ -1,10 +1,10 @@
 <template>
-  <div class="modal  fade" id="donateModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal fade" id="donateModal" tabindex="-1" aria-labelledby="donateModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">{{ $t("donate.supportUs") }}</h5>
-          <i class="bi-x close-modal" data-bs-dismiss="modal"></i>
+          <h5 class="modal-title" id="donateModalTitle">{{ $t("donate.supportUs") }}</h5>
+          <i class="bi-x close-modal" data-bs-dismiss="modal" role="button" tabindex="0" :title="$t('todoDetails.close')" :aria-label="$t('todoDetails.close')" v-keyboard-click></i>
         </div>
         <div class="modal-body">
           <div class="row">
@@ -66,7 +66,7 @@ export default {
     },
     async copy() {
       await navigator.clipboard.writeText("https://weektodo.me");
-      var toast = new Toast(document.getElementById('copiedAddress'));
+      var toast = Toast.getOrCreateInstance(document.getElementById('copiedAddress'));
       toast.show();
     }
   },

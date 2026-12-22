@@ -2,17 +2,13 @@ import dbRepository from "./dbRepository";
 
 export default {
   update(repeatingEventId, repeatingEvent) {
-    let db_req = dbRepository.open();
-    db_req.onsuccess = function (event) {
-      let db = event.target.result;
-      dbRepository.update(db, "repeating_events", repeatingEventId, repeatingEvent);
-    };
+    return dbRepository.update("repeating_events", repeatingEventId, repeatingEvent).catch((error) => {
+      console.error("Error updating repeating event", error);
+    });
   },
   remove(repeatingEventId) {
-    let db_req = dbRepository.open();
-    db_req.onsuccess = function (event) {
-      let db = event.target.result;
-      dbRepository.delete(db, "repeating_events", repeatingEventId);
-    };
+    return dbRepository.delete("repeating_events", repeatingEventId).catch((error) => {
+      console.error("Error removing repeating event", error);
+    });
   },
 };

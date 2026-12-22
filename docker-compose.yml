@@ -10,7 +10,7 @@ services:
       - ".:/app"
       - "node_modules:/app/node_modules"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:8080"]
+      test: ["CMD", "node", "-e", "fetch('http://localhost:8080').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
       interval: 1m30s
       timeout: 10s
       retries: 3

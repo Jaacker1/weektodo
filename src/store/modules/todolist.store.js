@@ -79,24 +79,19 @@ const mutations = {
 };
 
 const actions = {
-  loadTodoLists({ commit }, todoListId) {
-    return new Promise((resolve) => {
-      let db_req = dbRepository.open();
-      db_req.onsuccess = function (event) {
-        let db = event.target.result;
-        var get_req = dbRepository.get(db, "todo_lists", todoListId);
-        get_req.onsuccess = function (event) {
-          let todoList = event.target.result;
-          if (todoList) {
-            commit("loadTodoLists", { todoListId: todoListId, todoList: todoList });
-          } else {
-            commit("loadTodoLists", { todoListId: todoListId, todoList: [] });
-            dbRepository.add(db, "todo_lists", todoListId, []);
-          }
-          resolve();
-        };
-      };
-    });
+  async loadTodoLists({ commit }, todoListId) {
+    try {
+      const todoList = await dbRepository.get("todo_lists", todoListId);
+      if (todoList) {
+        commit("loadTodoLists", { todoListId: todoListId, todoList: todoList });
+      } else {
+        commit("loadTodoLists", { todoListId: todoListId, todoList: [] });
+        await dbRepository.add("todo_lists", todoListId, []);
+      }
+    } catch (error) {
+      console.error("Error loading todo list", todoListId, error);
+      commit("loadTodoLists", { todoListId: todoListId, todoList: [] });
+    }
   },
 };
 
