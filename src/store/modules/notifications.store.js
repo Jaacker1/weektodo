@@ -9,7 +9,7 @@ const getters = {
 }
 
 const mutations = {
-    setNotificatios(state, obj) {
+    setNotifications(state, obj) {
         state.notifications = obj;
     }
 

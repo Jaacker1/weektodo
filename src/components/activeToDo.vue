@@ -5,11 +5,11 @@
     <div class="d-flex">
       <span class="noselect item-text" :class="{ 'checked-todo': activeTodo.toDo.checked }" style="flex-grow: 1"
         @click="checkTodoClickhandler" @click.middle="showToDoDetails">
-        <span v-if="activeTodo.toDo.color != 'none'" class="cicle-icon" :style="'color: ' + activeTodo.toDo.color" :class="{
+        <span v-if="activeTodo.toDo.color != 'none'" class="circle-icon" :style="'color: ' + activeTodo.toDo.color" :class="{
           'bi-check-circle-fill': activeTodo.toDo.checked,
           'bi-circle-fill': !activeTodo.toDo.checked,
         }"></span>
-        <span v-else class="cicle-icon"
+        <span v-else class="circle-icon"
           :class="{ 'bi-check-circle': activeTodo.toDo.checked, 'bi-circle': !activeTodo.toDo.checked, }"></span>
         <span v-html="todoText"></span>
         <span class="time-details"> {{ timeFormat(activeTodo.toDo.time) }}
@@ -17,8 +17,21 @@
             :class="{ 'show-alarm-indicator': notificationIndicator && activeTodo.toDo.alarm }"></div>
         </span>
       </span>
-      <i class="bi-three-dots todo-item-menu" type="button" @click="showToDoDetails"></i>
-      <i class="bi-x todo-item-remove" @click="removeTodo"></i>
+      <i
+        class="bi-three-dots todo-item-menu"
+        type="button"
+        @click="showToDoDetails"
+        :title="$t('todoDetails.actions')"
+        :aria-label="$t('todoDetails.actions')"
+        v-keyboard-click
+      ></i>
+      <i
+        class="bi-x todo-item-remove"
+        @click="removeTodo"
+        :title="$t('ui.remove')"
+        :aria-label="$t('ui.remove')"
+        v-keyboard-click
+      ></i>
     </div>
 
     <div v-if="activeTodo.toDo.subTaskList && activeTodo.toDo.subTaskList.length > 0" class="todo-item-sub-tasks">
@@ -40,7 +53,7 @@
 <script>
 import toDoListRepository from "../repositories/toDoListRepository";
 import { Modal, Toast } from "bootstrap";
-import moment from "moment";
+import dayjs, { toDayjsLocale } from "../helpers/dayjs";
 import notifications from "../helpers/notifications";
 import linkifyStr from 'linkify-string';
 import ClickHandler from "@manuelernestog/click-handler";
@@ -56,7 +69,7 @@ export default {
       editing: false,
       todoDragHover: false,
       todoDragging: false,
-      options: { target: '_blank', defaultProtocol: 'https' },
+      options: { target: '_blank', rel: 'noopener noreferrer', defaultProtocol: 'https' },
       clickhandler: new ClickHandler(),
       scrollingTimeOut: null
     };
@@ -67,7 +80,7 @@ export default {
       this.$store.commit("removeTodo", { toDoListId: this.activeTodo.toDoListId, index: this.activeTodo.index, });
       notifications.refreshDayNotifications(this, this.activeTodo.toDoListId);
       toDoListRepository.update(this.activeTodo.toDoListId, this.$store.getters.todoLists[this.activeTodo.toDoListId]);
-      let toast = new Toast(document.getElementById("taskRemoved"));
+      let toast = Toast.getOrCreateInstance(document.getElementById("taskRemoved"));
       toast.show(); // The undo remove acction it's called in todoModal.vue:undoRemoveTask
       this.hideToDoItem();
     },
@@ -77,7 +90,7 @@ export default {
         index: this.activeTodo.index,
       });
 
-      let modal = new Modal(document.getElementById("toDoModal"), { keyboard: false });
+      let modal = Modal.getOrCreateInstance(document.getElementById("toDoModal"), { keyboard: false });
       modal.show();
     },
     checkTodoClickhandler: function (e) {
@@ -133,7 +146,7 @@ export default {
     },
     timeFormat: function (date) {
       if (date) {
-        return moment(date, "HH:mm").format("hh:mm a");
+        return dayjs(date, "HH:mm").locale(toDayjsLocale(this.language)).format("LT");
       }
     },
     linkifyText: function (text) {
@@ -167,6 +180,9 @@ export default {
     },
     moveSubtaskToBotttom: function () {
       return this.$store.getters.config.moveCompletedSubTaskToBottom;
+    },
+    language: function () {
+      return this.$store.getters.config.language;
     },
   }
 };
@@ -356,7 +372,7 @@ export default {
   }
 }
 
-.cicle-icon {
+.circle-icon {
   font-size: 10px;
   margin-right: 5px;
 }

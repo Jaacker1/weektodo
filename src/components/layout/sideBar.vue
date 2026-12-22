@@ -2,55 +2,92 @@
   <div class="side-bar">
     <img
       class="logo"
-      src="/img/logo-color.svg"
+      :src="'img/logo-color.svg'"
       width="42"
       height="42"
       alt="WeekTodo Logo"
       data-bs-toggle="modal"
       data-bs-target="#aboutModal"
       :title="$t('about.about')"
+      :aria-label="$t('about.about')"
+      v-keyboard-click
     />
     <img
       class="logo logo-white"
-      src="/img/logo-white.svg"
+      :src="'img/logo-white.svg'"
       width="42"
       height="42"
       alt="WeekTodo Logo"
       data-bs-toggle="modal"
       data-bs-target="#aboutModal"
       :title="$t('about.about')"
+      :aria-label="$t('about.about')"
+      v-keyboard-click
     />
-    <i v-if="showCalendar" class="bi-house" @click="setTodayDate" :title="$t('ui.today')"></i>
+    <i
+      v-if="showCalendar"
+      class="bi-house"
+      @click="setTodayDate"
+      :title="$t('ui.today')"
+      :aria-label="$t('ui.today')"
+      v-keyboard-click
+    ></i>
     <datepicker
       v-if="datepickerEnabled"
       id="side-bar-date-picker-input"
       v-model="pickedDate"
       :locale="language"
       :weekStartsOn="weekStartOnMonday"
+      :aria-label="$t('ui.calendar')"
     />
-    <i v-if="showCalendar" class="bi-calendar-event" @click="changeDate" :title="$t('ui.calendar')"> </i>
+    <i
+      v-if="showCalendar"
+      class="bi-calendar-event"
+      @click="changeDate"
+      :title="$t('ui.calendar')"
+      :aria-label="$t('ui.calendar')"
+      v-keyboard-click
+    ></i>
     <!-- <i class="bi-search" :title="$t('donate.supportUs')"></i>
     <i class="bi-filter" :title="$t('donate.supportUs')" ></i> -->
     <i
       v-if="showCalendar"
       class="bi-arrow-repeat"
       :title="$t('ui.recurringTasks')"
+      :aria-label="$t('ui.recurringTasks')"
       data-bs-toggle="modal"
       data-bs-target="#RecurrentEventsModal"
+      v-keyboard-click
     >
     </i>
-    <i v-if="showCustomList" class="bi bi-clipboard-plus" @click="newCustomTodoList" :title="$t('ui.newCustomList')"></i>
+    <i
+      v-if="showCustomList"
+      class="bi bi-clipboard-plus"
+      @click="newCustomTodoList"
+      :title="$t('ui.newCustomList')"
+      :aria-label="$t('ui.newCustomList')"
+      v-keyboard-click
+    ></i>
     <i
       v-if="showCustomList"
       class="bi bi-arrow-left-right"
       data-bs-target="#ReorderCustomListsModal"
       data-bs-toggle="modal"
       :title="$t('ui.reorderCustomLists')"
+      :aria-label="$t('ui.reorderCustomLists')"
+      v-keyboard-click
     ></i>
     <span style="flex-grow: 1"></span>
     <div class="dropend d-flex justify-content-center sidebar-extra-menu">
-      <i class="bi-three-dots sidebar-icon align-self-center" type="button" data-bs-toggle="dropdown"></i>
-      <ul class="dropdown-menu mx-3" aria-labelledby="btnTaskOptionMenu">
+      <i
+        class="bi-three-dots sidebar-icon align-self-center"
+        type="button"
+        data-bs-toggle="dropdown"
+        :title="$t('ui.moreOptions')"
+        :aria-label="$t('ui.moreOptions')"
+        v-keyboard-click
+      ></i>
+      <ul class="dropdown-menu mx-3" :aria-label="$t('ui.moreOptions')">
         <li>
           <button class="dropdown-item" type="button" @click="print">
             <i class="bi-printer"></i> <span>{{ $t("ui.print") }} </span>
@@ -60,7 +97,7 @@
           <hr class="dropdown-divider" />
         </li>
         <li>
-          <a href="https://weektodo.me/support-us" target="_blank" class="dropdown-item" type="button">
+          <a href="https://weektodo.me/support-us" target="_blank" rel="noopener noreferrer" class="dropdown-item" type="button">
             <i class="bi-gift"></i> <span>{{ $t("donate.supportUs") }}</span>
           </a>
         </li>
@@ -72,20 +109,28 @@
       </ul>
     </div>
 
-    <!-- <i class="bi-person-circle" :title="$t('donate.supportUs')" @click="openDonateModal"></i> -->
-    <i class="bi-info-square" data-bs-toggle="modal" data-bs-target="#tipsModal" :title="$t('tips.tips')"></i>
+    <i
+      class="bi-info-square"
+      data-bs-toggle="modal"
+      data-bs-target="#tipsModal"
+      :title="$t('tips.tips')"
+      :aria-label="$t('tips.tips')"
+      v-keyboard-click
+    ></i>
     <i
       class="bi-gear"
       data-bs-toggle="modal"
       data-bs-target="#configModal"
       :title="$t('settings.settings')"
+      :aria-label="$t('settings.settings')"
       @click="openConfigModal"
+      v-keyboard-click
     ></i>
   </div>
 </template>
 
 <script>
-import moment from "moment";
+import dayjs from "../../helpers/dayjs";
 import customToDoListIdsRepository from "../../repositories/customToDoListIdsRepository";
 import toDoListRepository from "../../repositories/toDoListRepository";
 import Datepicker from "vue3-datepicker";
@@ -104,19 +149,24 @@ export default {
     };
   },
   mounted() {
-    window.addEventListener("beforeprint", () => {
-      document.getElementById("app-container").classList.add("ready-to-print");
-      if (JSON.parse(localStorage.getItem("config")).darkTheme)
-        document.getElementById("app-container").classList.remove("dark-theme");
-    });
-
-    window.addEventListener("afterprint", () => {
-      document.getElementById("app-container").classList.remove("ready-to-print");
-      if (JSON.parse(localStorage.getItem("config")).darkTheme)
-        document.getElementById("app-container").classList.add("dark-theme");
-    });
+    window.addEventListener("beforeprint", this.onBeforePrint);
+    window.addEventListener("afterprint", this.onAfterPrint);
+  },
+  beforeUnmount() {
+    window.removeEventListener("beforeprint", this.onBeforePrint);
+    window.removeEventListener("afterprint", this.onAfterPrint);
   },
   methods: {
+    onBeforePrint: function () {
+      const appContainer = document.getElementById("app-container");
+      appContainer.classList.add("ready-to-print");
+      if (this.$store.getters.config.darkTheme) appContainer.classList.remove("dark-theme");
+    },
+    onAfterPrint: function () {
+      const appContainer = document.getElementById("app-container");
+      appContainer.classList.remove("ready-to-print");
+      if (this.$store.getters.config.darkTheme) appContainer.classList.add("dark-theme");
+    },
     changeDate: function () {
       this.datepickerEnabled = true;
       this.$nextTick(function () {
@@ -129,10 +179,10 @@ export default {
       });
     },
     setTodayDate: function () {
-      this.$emit("changeDate", moment().format("YYYYMMDD"));
+      this.$emit("changeDate", dayjs().format("YYYYMMDD"));
     },
     newCustomTodoList: function () {
-      const customTodoListId = { listId: moment().format("YYYYMMDDTHHmmssS"), listName: "" };
+      const customTodoListId = { listId: dayjs().format("YYYYMMDDTHHmmssS"), listName: "" };
       this.$store.commit("actionsCListCreatedUpdate", true);
       this.$store.commit("newCustomTodoList", customTodoListId);
       customToDoListIdsRepository.update(this.$store.getters.cTodoListIds);
@@ -145,9 +195,6 @@ export default {
     openConfigModal: function () {
       document.getElementById("config-general-tab").click();
     },
-    openDonateModal: function () {
-      window.open("https://weektodo.me/support-us", "_blank");
-    },
     print: function () {
       window.print();
     },
@@ -157,7 +204,7 @@ export default {
       if (this.datepickerEnabled) {
         document.getElementById("side-bar-date-picker-input").removeEventListener("focusout", this.resetDatePicker);
         this.datepickerEnabled = false;
-        this.$emit("changeDate", moment(val).format("YYYYMMDD"));
+        this.$emit("changeDate", dayjs(val).format("YYYYMMDD"));
         this.pickedDate = new Date();
       }
     },

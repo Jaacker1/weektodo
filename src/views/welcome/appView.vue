@@ -45,28 +45,27 @@
 
 <script>
 import configRepository from "../../repositories/configRepository";
+import electronBridge, { isElectron } from "../../helpers/electronBridge";
 
 export default {
-  name: "languageView",
+  name: "appView",
   data() {
     return {
       openOnStartup: this.$store.getters.config.openOnStartup,
-      runInBackground: this.$store.getters.config.openOnStartup
+      runInBackground: this.$store.getters.config.runInBackground
     }
   },
   methods: {
     setOpenOnStart: function () {
       this.$nextTick(function () {
-        const { ipcRenderer } = require('electron');
-        ipcRenderer.send('set-open-on-startup', this.openOnStartup);
+        if (isElectron()) electronBridge.setOpenOnStartup(this.openOnStartup);
         this.$store.commit('updateConfig', { val: this.openOnStartup, key: "openOnStartup" });
         configRepository.update(this.$store.getters.config);
       });
     },
     setRunInBackground: function () {
       this.$nextTick(function () {
-        const { ipcRenderer } = require('electron');
-        ipcRenderer.send('set-run-in-background', this.runInBackground);
+        if (isElectron()) electronBridge.setRunInBackground(this.runInBackground);
         this.$store.commit('updateConfig', { val: this.runInBackground, key: "runInBackground" });
         configRepository.update(this.$store.getters.config);
       });

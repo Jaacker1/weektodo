@@ -1,13 +1,13 @@
 import toDoListRepository from "../repositories/toDoListRepository";
 import customToDoListIdsRepository from "../repositories/customToDoListIdsRepository";
-import moment from "moment";
+import dayjs from "./dayjs";
 
 export default {
     create(vue) {
-        // let yesterday_id = moment().subtract(1, 'd').format('YYYYMMDD');
-        let today_id = moment().format('YYYYMMDD');
-        let tomorrow_id = moment().add(1, 'd').format('YYYYMMDD');
-        let after_tomorrow_id = moment().add(2, 'd').format('YYYYMMDD');
+        // let yesterday_id = dayjs().subtract(1, 'd').format('YYYYMMDD');
+        let today_id = dayjs().format('YYYYMMDD');
+        let tomorrow_id = dayjs().add(1, 'd').format('YYYYMMDD');
+        let after_tomorrow_id = dayjs().add(2, 'd').format('YYYYMMDD');
         let custom_list1_id = create_custom_list(vue, vue.$t("generatedData.list1"));
         let custom_list2_id = create_custom_list(vue, vue.$t("generatedData.list2"));
         create_custom_list(vue, vue.$t("generatedData.list3"));

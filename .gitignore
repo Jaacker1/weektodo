@@ -16,7 +16,8 @@ pnpm-debug.log*
 .idea
 .vscode
 
-#Electron-builder output
+#Electron-builder / electron-vite output
 /dist_electron
+/out
 
 .env

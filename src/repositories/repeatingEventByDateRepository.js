@@ -1,18 +1,14 @@
 import dbRepository from "./dbRepository";
 
 export default {
-    update(date, generatedRepeatingEvents) {
-        let db_req = dbRepository.open();
-        db_req.onsuccess = function (event) {
-            let db = event.target.result;
-            dbRepository.update(db, 'repeating_events_by_date', date, generatedRepeatingEvents)
-        }
-    },
-    remove(date) {
-        let db_req = dbRepository.open();
-        db_req.onsuccess = function (event) {
-            let db = event.target.result;
-            dbRepository.delete(db, 'repeating_events_by_date', date)
-        }
-    }
+  update(date, generatedRepeatingEvents) {
+    return dbRepository.update("repeating_events_by_date", date, generatedRepeatingEvents).catch((error) => {
+      console.error("Error updating repeating events by date", error);
+    });
+  },
+  remove(date) {
+    return dbRepository.delete("repeating_events_by_date", date).catch((error) => {
+      console.error("Error removing repeating events by date", error);
+    });
+  },
 };

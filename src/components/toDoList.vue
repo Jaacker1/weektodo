@@ -1,10 +1,10 @@
 <template>
   <div :id="'list' + id" class="to-do-list-container d-flex flex-column" ref="listContainer" :class="{
-    'old-date': !customTodoList && moments(id).isBefore(Date(), 'day'),
+    'old-date': !customTodoList && moments(id).isBefore(moments(), 'day'),
   }" :style="`flex: 0 0 ${100 / columns}%;`">
     <div v-if="loading" class="loading-spinner">
       <div class="spinner-border" role="status">
-        <span class="visually-hidden">Loading...</span>
+        <span class="visually-hidden">{{ $t("ui.loading") }}</span>
       </div>
     </div>
 
@@ -31,7 +31,7 @@
 
 <script>
 import toDoItem from "./toDoItem";
-import moment from "moment";
+import dayjs, { parseDateId } from "../helpers/dayjs";
 import toDoListRepository from "../repositories/toDoListRepository";
 import listHeader from "./listHeader";
 import notifications from "../helpers/notifications";
@@ -65,7 +65,7 @@ export default {
     this.$store.dispatch("loadTodoLists", listId).then(() => {
       this.$store.dispatch("loadRepeatingEventGeneratedByDate", listId).then(() => {
         this.loading = false;
-        repeatingEventHelper.generateRepeatingEventsIntances(listId, this);
+        repeatingEventHelper.generateRepeatingEventsInstances(listId, this);
       });
       this.clearRemovedRepeatingEvents();
       this.$emit("todoListMounted", listId);
@@ -103,11 +103,23 @@ export default {
       this.newToDo.text = "";
     },
     moments: function (date) {
-      return moment(date);
+      return date ? parseDateId(date) : dayjs();
+    },
+    parseDraggedTodo: function (event) {
+      try {
+        const toDo = JSON.parse(event.dataTransfer.getData("item"));
+        const index = Number(event.dataTransfer.getData("index"));
+        const sourceList = toDo && this.$store.getters.todoLists[toDo.listId];
+        if (!sourceList || !Number.isInteger(index) || index < 0 || index >= sourceList.length) return null;
+        return { toDo, index };
+      } catch (e) {
+        return null;
+      }
     },
     onDrop: function (event, list, new_index) {
-      let toDo = JSON.parse(event.dataTransfer.getData("item"));
-      let index = event.dataTransfer.getData("index");
+      const dragged = this.parseDraggedTodo(event);
+      if (!dragged) return;
+      let { toDo, index } = dragged;
       this.$store.commit("removeTodo", {
         toDoListId: toDo.listId,
         index: index,
@@ -127,8 +139,9 @@ export default {
       }
     },
     onDropAtEnd: function (event, list) {
-      let toDo = JSON.parse(event.dataTransfer.getData("item"));
-      let index = event.dataTransfer.getData("index");
+      const dragged = this.parseDraggedTodo(event);
+      if (!dragged) return;
+      let { toDo, index } = dragged;
       this.$store.commit("removeTodo", { toDoListId: toDo.listId, index: index, });
       this.updateTodoList(toDo.listId, this.$store.getters.todoLists[toDo.listId]);
       if (toDo.listId != list) toDo.repeatingEvent = null;

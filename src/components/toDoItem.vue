@@ -6,11 +6,11 @@
         <div class="d-flex">
           <span class="noselect item-text" :class="{ 'checked-todo': toDo.checked, 'compact-view': compactView }"
             style="flex-grow: 1">
-            <span v-if="toDo.color != 'none'" class="cicle-icon" :style="'color: ' + toDo.color" :class="{
+            <span v-if="toDo.color != 'none'" class="circle-icon" :style="'color: ' + toDo.color" :class="{
               'bi-check-circle-fill': toDo.checked,
               'bi-circle-fill': !toDo.checked,
             }"></span>
-            <span v-else class="cicle-icon"
+            <span v-else class="circle-icon"
               :class="{ 'bi-check-circle': toDo.checked, 'bi-circle': !toDo.checked, }"></span>
             <span v-html="todoText"></span>
             <span v-if="!compactView" class="item-time mx-2" :class="{ 'checked-todo': toDo.checked }"> {{
@@ -32,7 +32,7 @@
 
 <script>
 import toDoListRepository from "../repositories/toDoListRepository";
-import moment from "moment";
+import dayjs, { toDayjsLocale } from "../helpers/dayjs";
 import linkifyStr from 'linkify-string';
 
 export default {
@@ -47,7 +47,7 @@ export default {
       editing: false,
       text: this.toDo.text,
       todoDragHover: false,
-      options: { target: '_blank', defaultProtocol: 'https' }
+      options: { target: '_blank', rel: 'noopener noreferrer', defaultProtocol: 'https' }
     };
   },
   methods: {
@@ -81,7 +81,7 @@ export default {
     },
     timeFormat: function (date) {
       if (date) {
-        return moment(date, "HH:mm").format("hh:mm a");
+        return dayjs(date, "HH:mm").locale(toDayjsLocale(this.language)).format("LT");
       }
     },
     showToDoItem: function () {
@@ -116,7 +116,10 @@ export default {
     },
     notificationIndicator: function () {
       return this.$store.getters.config.notificationIndicator;
-    }
+    },
+    language: function () {
+      return this.$store.getters.config.language;
+    },
   }
 };
 </script>
@@ -249,7 +252,7 @@ export default {
   }
 }
 
-.cicle-icon {
+.circle-icon {
   font-size: 10px;
   margin-right: 5px;
 }

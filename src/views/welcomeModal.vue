@@ -1,5 +1,5 @@
 <template>
-  <div class="modal fade" id="welcomeModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static" >
+  <div class="modal fade" id="welcomeModal" tabindex="-1" :aria-label="$t('welcome.welcome')" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-body pb-2">
@@ -57,7 +57,7 @@
     import LanguageView from "./welcome/languageView";
     import ThemeView from "./welcome/themeView";
     import doneView from "./welcome/doneView";
-    import backupView from "./welcome/privacityView";
+    import backupView from "./welcome/privacyView";
     import appView from "./welcome/appView";
 
     export default {

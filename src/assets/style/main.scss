@@ -1,4 +1,4 @@
-@import "globalVars";
+@use "globalVars" as *;
 
 body {
   color: $text-color;
@@ -225,6 +225,27 @@ i {
   background-color: #15161e;
   border: 1px solid #30363d;
   color: #c9d1d9;
+}
+
+[role="button"]:focus-visible,
+[tabindex]:focus-visible,
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #5c5c5c;
+  outline-offset: 2px;
+}
+
+.dark-theme [role="button"]:focus-visible,
+.dark-theme [tabindex]:focus-visible,
+.dark-theme button:focus-visible,
+.dark-theme a:focus-visible,
+.dark-theme input:focus-visible,
+.dark-theme select:focus-visible,
+.dark-theme textarea:focus-visible {
+  outline-color: #ababab;
 }
 
 .btn:focus {

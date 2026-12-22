@@ -1,6 +1,6 @@
 import storageRepository from "./storageRepository";
-import version_json from "../../public/version.json";
-import moment from "moment";
+import version_json from "../version.json";
+import dayjs from "../helpers/dayjs";
 
 export default {
   load() {
@@ -25,7 +25,7 @@ export default {
         openOnStartup: true,
         runInBackground: true,
         moveOldTasks: true,
-        dateToShowInitialDonateModal: moment().add(15, "d").format("YYYY-MM-DD"),
+        dateToShowInitialDonateModal: dayjs().add(15, "d").format("YYYY-MM-DD"),
         InitialDonateModalShown: false,
         mainDividerPosition: 1,
         darkTrayIcon: false,
@@ -38,7 +38,7 @@ export default {
         moveCompletedSubTaskToBottom: true,
         fullscreenToDoModal: false,
         weekStartOnMonday: true,
-        lastDayOpened: moment().format("YYYY-MM-DD")
+        lastDayOpened: dayjs().format("YYYY-MM-DD")
       };
       storageRepository.set("config", default_config);
       return default_config;

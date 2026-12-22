@@ -1,60 +1,127 @@
+const DB_NAME = "weekToDo";
+const DB_VERSION = 4;
+const STORES = ["todo_lists", "repeating_events", "repeating_events_by_date"];
+
+let dbPromise = null;
+
+function openDatabase() {
+  if (!dbPromise) {
+    dbPromise = new Promise((resolve, reject) => {
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+      request.onupgradeneeded = function (event) {
+        const db = event.target.result;
+        STORES.forEach((storeName) => {
+          if (!db.objectStoreNames.contains(storeName)) {
+            db.createObjectStore(storeName, { autoIncrement: false });
+          }
+        });
+      };
+
+      request.onsuccess = function () {
+        const db = request.result;
+        db.onversionchange = () => {
+          db.close();
+          dbPromise = null;
+        };
+        db.onclose = () => {
+          dbPromise = null;
+        };
+        resolve(db);
+      };
+
+      request.onerror = function () {
+        console.error("error opening database " + (request.error && request.error.name));
+        dbPromise = null;
+        reject(request.error);
+      };
+    });
+  }
+  return dbPromise;
+}
+
+function runRequest(table, mode, operation) {
+  return openDatabase().then(
+    (db) =>
+      new Promise((resolve, reject) => {
+        let transaction;
+        try {
+          transaction = db.transaction([table], mode);
+        } catch (error) {
+          dbPromise = null;
+          reject(error);
+          return;
+        }
+
+        const store = transaction.objectStore(table);
+        let result;
+        let request;
+
+        try {
+          request = operation(store);
+        } catch (error) {
+          reject(error);
+          return;
+        }
+
+        request.onsuccess = () => {
+          result = request.result;
+        };
+        request.onerror = () => reject(request.error);
+        transaction.oncomplete = () => resolve(result);
+        transaction.onerror = () => reject(transaction.error || request.error);
+        transaction.onabort = () => reject(transaction.error || new Error("Transaction aborted"));
+      })
+  );
+}
+
+function runCursor(table, onCursor) {
+  return openDatabase().then(
+    (db) =>
+      new Promise((resolve, reject) => {
+        const transaction = db.transaction([table], "readonly");
+        const store = transaction.objectStore(table);
+        const request = store.openCursor();
+        const result = {};
+
+        request.onsuccess = () => {
+          const cursor = request.result;
+          if (cursor) {
+            onCursor(result, cursor);
+            cursor.continue();
+          }
+        };
+        request.onerror = () => reject(request.error);
+        transaction.oncomplete = () => resolve(result);
+        transaction.onerror = () => reject(transaction.error || request.error);
+        transaction.onabort = () => reject(transaction.error || new Error("Transaction aborted"));
+      })
+  );
+}
+
 export default {
-    open() {
-        var req = indexedDB.open('weekToDo', 4);
-        req.onupgradeneeded = function (event) {
-            var db = event.target.result;
-            if (!db.objectStoreNames.contains("todo_lists")) {
-                db.createObjectStore('todo_lists', {autoIncrement: false});
-            }
-
-            if (!db.objectStoreNames.contains("repeating_events")) {
-                db.createObjectStore('repeating_events', {autoIncrement: false});
-            }
-
-            if (!db.objectStoreNames.contains("repeating_events_by_date")) {
-                db.createObjectStore('repeating_events_by_date', {autoIncrement: false});
-            }
-        }
-        req.onerror = function (event) {
-            console.log('error opening database ' + event.target.errorCode);
-        }
-        return req;
-    },
-    get(db, table, id) {
-        let tx = db.transaction([table], 'readonly');
-        let store = tx.objectStore(table);
-        let req = store.get(id);
-        return req;
-    },
-    add(db, table, id, obj) {
-        let tx = db.transaction([table], 'readwrite');
-        let store = tx.objectStore(table);
-        let req = store.add(obj, id);
-        return req;
-    },
-    update(db, table, id, obj) {
-        let tx = db.transaction([table], 'readwrite');
-        let store = tx.objectStore(table);
-        let new_obj = JSON.parse(JSON.stringify(obj));
-        let req = store.put(new_obj,id);
-        return req;
-    },
-    delete(db, table, id) {
-        let tx = db.transaction([table], 'readwrite');
-        let store = tx.objectStore(table);
-        let req = store.delete(id);
-        return req;
-    },
-    selectAll(db, table){
-        let tx = db.transaction([table], 'readwrite');
-        let store = tx.objectStore(table);
-        let req = store.openCursor();
-        return req;
-    },
-    clear(db, table){
-        let tx = db.transaction([table], 'readwrite');
-        let store = tx.objectStore(table);
-        let req = store.clear();
-        return req;
-    }
+  open() {
+    return openDatabase();
+  },
+  get(table, id) {
+    return runRequest(table, "readonly", (store) => store.get(id));
+  },
+  add(table, id, obj) {
+    return runRequest(table, "readwrite", (store) => store.add(obj, id));
+  },
+  update(table, id, obj) {
+    const copy = JSON.parse(JSON.stringify(obj));
+    return runRequest(table, "readwrite", (store) => store.put(copy, id));
+  },
+  delete(table, id) {
+    return runRequest(table, "readwrite", (store) => store.delete(id));
+  },
+  selectAll(table) {
+    return runCursor(table, (result, cursor) => {
+      result[cursor.key] = cursor.value;
+    });
+  },
+  clear(table) {
+    return runRequest(table, "readwrite", (store) => store.clear());
+  },
 };

@@ -1,16 +1,15 @@
 <template>
-  <div class="modal fade" id="RecurrentEventsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal fade" id="RecurrentEventsModal" tabindex="-1" aria-labelledby="RecurrentEventsModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
           <div class="d-flex">
-            <h5 class="modal-title">{{ $t("ui.recurringTasks") }}</h5>
+            <h5 class="modal-title" id="RecurrentEventsModalTitle">{{ $t("ui.recurringTasks") }}</h5>
 
             <select
               class="form-select re-input w-auto mx-3"
-              aria-label="Default select example"
+              :aria-label="$t('ui.recurringTasks')"
               v-model="repeatingType"
-              :disabled="repeatingEvent"
             >
               <option value="all">{{ $t("ui.showAll") }}</option>
               <option value="3">{{ $t("todoDetails.daily") }}</option>
@@ -22,7 +21,7 @@
               <option value="0">{{ $t("todoDetails.yearly") }}</option>
             </select>
           </div>
-          <i class="bi-x close-modal" data-bs-dismiss="modal"></i>
+          <i class="bi-x close-modal" data-bs-dismiss="modal" role="button" tabindex="0" :title="$t('todoDetails.close')" :aria-label="$t('todoDetails.close')" v-keyboard-click></i>
         </div>
         <div class="modal-body">
           <table class="table table-hover">
@@ -53,28 +52,28 @@
     </div>
   </div>
 
-  <comfirm-modal
+  <confirm-modal
     :id="'removeReModal'"
     :title="$t('ui.removeRepeatingTask')"
     :text="$t('ui.repeatingTaskRemoveConfirm')"
     :ico="'bi-x-circle'"
     :okText="$t('ui.remove')"
-    @on-ok="removeRepeatingTaskComfirmed"
+    @on-ok="removeRepeatingTaskConfirmed"
     @on-cancel="removeRepeatingTaskCanceled"
-  ></comfirm-modal>
+  ></confirm-modal>
 </template>
 
 <script>
 import { Toast, Modal } from "bootstrap";
 import repeatingEventHelper from "../helpers/repeatingEvents.js";
 import repeatingEventRepository from "../repositories/repeatingEventRepository";
-import comfirmModal from "../components/comfirmModal.vue";
-import moment from "moment";
+import confirmModal from "../components/confirmModal.vue";
+import { toDayjs, toDayjsLocale } from "../helpers/dayjs";
 
 export default {
   name: "RecurrentEventsModal",
   components: {
-    comfirmModal,
+    confirmModal,
   },
   data() {
     return {
@@ -87,11 +86,11 @@ export default {
     frecuency: function (task) {
       switch (task.type) {
         case "0":
-          return this.$t("todoDetails.yearly") + " / " + moment(task.start_date).locale(this.language).format("MMM Do");
+          return this.$t("todoDetails.yearly") + " / " + toDayjs(task.start_date).locale(this.language).format("MMM Do");
         case "1":
-          return this.$t("todoDetails.monthly") + " / " + moment(task.start_date).locale(this.language).format("Do");
+          return this.$t("todoDetails.monthly") + " / " + toDayjs(task.start_date).locale(this.language).format("Do");
         case "2":
-          return this.$t("todoDetails.weekly") + " / " + moment(task.start_date).locale(this.language).format("dddd");
+          return this.$t("todoDetails.weekly") + " / " + toDayjs(task.start_date).locale(this.language).format("dddd");
         case "3":
           return this.$t("todoDetails.daily");
         case "4":
@@ -104,10 +103,10 @@ export default {
     },
     removeRecurringTask: function (id) {
       this.idToRemove = id;
-      let modal = new Modal(document.getElementById("removeReModal"), { backdrop: "static" });
+      let modal = Modal.getOrCreateInstance(document.getElementById("removeReModal"), { backdrop: "static" });
       modal.show();
     },
-    removeRepeatingTaskComfirmed: function () {
+    removeRepeatingTaskConfirmed: function () {
       repeatingEventRepository.remove(this.idToRemove);
       this.$store.commit("removeRepeatingEvent", this.idToRemove);
       this.$store.getters.selectedDates.forEach((date) => {
@@ -115,13 +114,13 @@ export default {
       });
       this.$store.commit("resetRepeatingEventDateCache");
       this.$store.commit("loadRepeatingEventDateCache", this.$store.getters.repeatingEventList);
-      let modal = new Modal(document.getElementById("RecurrentEventsModal"));
+      let modal = Modal.getOrCreateInstance(document.getElementById("RecurrentEventsModal"));
       modal.show();
-      let toast = new Toast(document.getElementById("recurrentTaskRemoved"));
+      let toast = Toast.getOrCreateInstance(document.getElementById("recurrentTaskRemoved"));
       toast.show();
     },
     removeRepeatingTaskCanceled: function () {
-      let modal = new Modal(document.getElementById("RecurrentEventsModal"));
+      let modal = Modal.getOrCreateInstance(document.getElementById("RecurrentEventsModal"));
       modal.show();
     },
   },
@@ -135,7 +134,7 @@ export default {
       return tasks;
     },
     language: function () {
-      return this.$store.getters.config.language;
+      return toDayjsLocale(this.$store.getters.config.language);
     },
   },
   watch: {},

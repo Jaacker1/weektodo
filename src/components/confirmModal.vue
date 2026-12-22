@@ -1,12 +1,12 @@
 <template>
-  <div class="modal fade" :id="id" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+  <div class="modal fade" :id="id" tabindex="-1" :aria-labelledby="id + 'Title'" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-body">
           <div class="d-flex flex-row">
             <i :class="ico" class="main-icon" style="font-size: 38px; margin-right: 30px"></i>
             <div style="margin-top: 2px">
-              <h6 class="modal-title">{{ title }}</h6>
+              <h6 class="modal-title" :id="id + 'Title'">{{ title }}</h6>
               <text class="modal-title" style="font-size: 0.9rem">
                 {{ text }}
               </text>
@@ -28,7 +28,7 @@
 
 <script>
 export default {
-  name: "comfirmModal",
+  name: "confirmModal",
   props: {
     id: { required: true },
     title: { required: true },

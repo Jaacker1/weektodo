@@ -1,11 +1,11 @@
 <template>
   <div class="modal fade" id="configModal" tabindex="-1"
-    aria-labelledby="exampleModalLabel" aria-hidden="true">
+    aria-labelledby="configModalTitle" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title">{{ $t("settings.settings") }}</h5>
-          <i class="bi-x close-modal" data-bs-dismiss="modal"></i>
+          <h5 class="modal-title" id="configModalTitle">{{ $t("settings.settings") }}</h5>
+          <i class="bi-x close-modal" data-bs-dismiss="modal" role="button" tabindex="0" :title="$t('todoDetails.close')" :aria-label="$t('todoDetails.close')" v-keyboard-click></i>
         </div>
         <div class="modal-body px-0" style="display: flex">
           <ul class="nav nav-tabs" id="confTab" role="tablist" style="display: none">
@@ -240,7 +240,7 @@
                 <label for="notificationSound" class="form-label">{{ $t("settings.notificationSound") }}:</label>
                 <div class="d-flex">
                   <select id="notificationSound" class="col-sm-9 form-select flex-fill"
-                    aria-label="Default select example" v-model="configData.notificationSound" @change="
+                    :aria-label="$t('settings.notificationSound')" v-model="configData.notificationSound" @change="
                       changeConfig('notificationSound', configData.notificationSound)
                       ">
                     <option value="none">None</option>
@@ -300,7 +300,7 @@
             <div class="tab-pane fade" id="config-language">
               <div class="d-flex flex-column mt-2 h-100">
                 <label for="language" class="form-label">{{ $t("settings.language") }}:</label>
-                <select id="language" class="col-sm-9 form-select" aria-label="Default select example"
+                <select id="language" class="col-sm-9 form-select" :aria-label="$t('settings.language')"
                   v-model="configData.language" @change="setLanguage">
                   <option value="en">English</option>
                   <option value="es">Español</option>
@@ -328,7 +328,7 @@
       </div>
     </div>
     <div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1056">
-      <toast-message ref="invalidFile" id="invalidFile" text="$t('settings.invalidFile')"></toast-message>
+      <toast-message ref="invalidFile" id="invalidFile" :text="$t('settings.invalidFile')"></toast-message>
     </div>
   </div>
 </template>
@@ -340,6 +340,8 @@ import exportTool from "../helpers/exportTool";
 import linkList from "../components/linkList";
 import configList from "./configList";
 import notifications from "../helpers/notifications";
+import electronBridge, { isElectron } from "../helpers/electronBridge";
+import { setLocale } from "../i18n";
 import { Modal } from "bootstrap";
 
 export default {
@@ -358,33 +360,29 @@ export default {
       this.$nextTick(function () {
         this.$store.commit("updateConfig", { val: val, key: key });
         configRepository.update(this.$store.getters.config);
-        if (key === "language") this.$i18n.locale = this.configData.language;
+        if (key === "language") setLocale(this.configData.language);
         if (key === "columns") {
-          setTimeout(
-            function () {
-              this.$emit("changeColumns");
-            }.bind(this),
-            50
-          );
+          requestAnimationFrame(() => {
+            this.$emit("changeColumns");
+          });
         }
       });
     },
     exportData: function () {
       let configModal = Modal.getInstance(document.getElementById("configModal"));
       configModal.hide();
-      let exportingModal = new Modal(document.getElementById("exportingModal"), { backdrop: "static" });
+      let exportingModal = Modal.getOrCreateInstance(document.getElementById("exportingModal"), { backdrop: "static" });
       exportingModal.show();
       exportTool.export();
     },
     importData: function (event) {
       let configModal = Modal.getInstance(document.getElementById("configModal"));
       configModal.hide();
-      let importingModal = new Modal(document.getElementById("importingModal"), { backdrop: "static" });
+      let importingModal = Modal.getOrCreateInstance(document.getElementById("importingModal"), { backdrop: "static" });
       importingModal.show();
       exportTool.import(event);
     },
     isElectron: function () {
-      let isElectron = require("is-electron");
       return isElectron();
     },
     goHome: function () {
@@ -394,8 +392,7 @@ export default {
       this.changeConfig("openOnStartup", this.configData.openOnStartup);
       this.$nextTick(function () {
         if (this.isElectron()) {
-          const { ipcRenderer } = require('electron');
-          ipcRenderer.send('set-open-on-startup', this.configData.openOnStartup);
+          electronBridge.setOpenOnStartup(this.configData.openOnStartup);
         }
       });
     },
@@ -403,8 +400,7 @@ export default {
       this.changeConfig("runInBackground", this.configData.runInBackground);
       this.$nextTick(function () {
         if (this.isElectron()) {
-          const { ipcRenderer } = require('electron');
-          ipcRenderer.send('set-run-in-background', this.configData.runInBackground);
+          electronBridge.setRunInBackground(this.configData.runInBackground);
         }
       });
     },
@@ -412,8 +408,7 @@ export default {
       this.changeConfig('language', this.configData.language);
       this.$nextTick(function () {
         if (this.isElectron()) {
-          const { ipcRenderer } = require('electron');
-          ipcRenderer.send('set-tray-context-menu-label', { open: this.$t("ui.open"), quit: this.$t("ui.quit") });
+          electronBridge.setTrayContextMenuLabel({ open: this.$t("ui.open"), quit: this.$t("ui.quit") });
         }
       });
     },
@@ -423,8 +418,9 @@ export default {
     setDarkTrayIcon: function () {
       this.changeConfig('darkTrayIcon', this.configData.darkTrayIcon);
       this.$nextTick(function () {
-        const { ipcRenderer } = require('electron');
-        ipcRenderer.send('set-dark-tray-icon', this.configData.darkTrayIcon);
+        if (this.isElectron()) {
+          electronBridge.setDarkTrayIcon(this.configData.darkTrayIcon);
+        }
       });
     },
     playSound: function () {
@@ -433,21 +429,21 @@ export default {
       );
     },
   },
+  watch: {
+    configProp: function (newVal) {
+      this.configData = newVal;
+    },
+  },
   computed: {
     configLinks: function () {
       return configList.configList(this);
     },
-    watch: {
-      configProp: function (newVal) {
-        this.configData = newVal;
-      }
-    }
   },
 };
 </script>
 
 <style scoped lang="scss">
-@import "../assets/style/globalVars";
+@use "../assets/style/globalVars.scss" as *;
 
 .form-check-input {
   width: 2.8em !important;

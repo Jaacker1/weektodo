@@ -1,6 +1,6 @@
 <template>
   <div class="modal fade" :class="{ 'fullscreen': fullscreenToDoModal }" @keydown.esc="pressEsc" id="toDoModal"
-    tabindex="-1" aria-hidden="true">
+    tabindex="-1" :aria-label="$t('todoDetails.taskTitle')" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content">
         <div class="modal-header d-flex">
@@ -29,7 +29,15 @@
               </div>
               <div v-if="showCL && showCal" class="d-flex align-items-center">
                 <div class="selector-divider"></div>
-                <i id="btnGroupDrop1" class="bi-chevron-down p-2" type="button" data-bs-toggle="dropdown"></i>
+                <i
+                  id="btnGroupDrop1"
+                  class="bi-chevron-down p-2"
+                  type="button"
+                  data-bs-toggle="dropdown"
+                  :title="$t('ui.moreOptions')"
+                  :aria-label="$t('ui.moreOptions')"
+                  v-keyboard-click
+                ></i>
                 <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1">
                   <li>
                     <button class="dropdown-item" type="button" @click="showingCalendar = true">
@@ -84,8 +92,14 @@
               </li>
             </ul>
             <div>
-              <i class="bi-x close-modal header-menu-icons" ref="closeModal" data-bs-dismiss="modal"
-                :title="$t('todoDetails.close')"></i>
+              <i
+                class="bi-x close-modal header-menu-icons"
+                ref="closeModal"
+                data-bs-dismiss="modal"
+                :title="$t('todoDetails.close')"
+                :aria-label="$t('todoDetails.close')"
+                v-keyboard-click
+              ></i>
             </div>
           </div>
         </div>
@@ -120,7 +134,13 @@
                     @dragleave.self="onDragleave($event)" @drop="onDrop($event, index)" @dragover.prevent>
                     <span v-html="linkifyText(subTask.text)"></span>
                   </label>
-                  <i class="bi-trash mx-2" :title="$t('ui.remove')" @click="removeSubTask(index)"></i>
+                  <i
+                    class="bi-trash mx-2"
+                    :title="$t('ui.remove')"
+                    :aria-label="$t('ui.remove')"
+                    @click="removeSubTask(index)"
+                    v-keyboard-click
+                  ></i>
                 </div>
               </div>
               <input v-show="subTask.editing" v-model="subTask.text" @blur="doneEditSubTask(index)"
@@ -145,15 +165,15 @@
     <toast-message id="taskDuplicated" :text="$t('todoDetails.taskDuplicated')"></toast-message>
   </div>
 
-  <comfirm-modal :id="'removeReModalToDoDetails'" :title="$t('ui.removeRepeatingTask')"
-    :text="$t('ui.repeatingTaskRemoveConfirm')" :ico="'bi-x-circle'" :okText="$t('ui.remove')" @on-ok="removeAllComfirmed"
-    @on-cancel="removeAllCanceled"></comfirm-modal>
+  <confirm-modal :id="'removeReModalToDoDetails'" :title="$t('ui.removeRepeatingTask')"
+    :text="$t('ui.repeatingTaskRemoveConfirm')" :ico="'bi-x-circle'" :okText="$t('ui.remove')" @on-ok="removeAllConfirmed"
+    @on-cancel="removeAllCanceled"></confirm-modal>
 </template>
 
 <script>
 import Datepicker from "vue3-datepicker";
 import toDoListRepository from "../../repositories/toDoListRepository";
-import moment from "moment";
+import dayjs, { parseDateId } from "../../helpers/dayjs";
 import dbRepository from "../../repositories/dbRepository";
 import { Toast, Modal } from "bootstrap";
 import toastMessage from "../../components/toastMessage";
@@ -164,7 +184,7 @@ import notifications from "../../helpers/notifications";
 import repeatingEventHelper from "../../helpers/repeatingEvents.js";
 import languageHelper from "../../helpers/languageHelper.js"
 import repeatingEventRepository from "../../repositories/repeatingEventRepository";
-import comfirmModal from "../../components/comfirmModal.vue";
+import confirmModal from "../../components/confirmModal.vue";
 import linkifyStr from 'linkify-string';
 import ClickHandler from "@manuelernestog/click-handler";
 import tasksHelper from "../../helpers/tasksHelper";
@@ -183,7 +203,10 @@ export default {
         checked: false,
         desc: "",
         subTaskList: [],
+        color: "none",
+        time: null,
         alarm: false,
+        repeatingEvent: null,
       },
       todoList: null,
       index: 0,
@@ -193,12 +216,12 @@ export default {
       editingTitle: false,
       showingCalendar: true,
       loadingView: false,
-      options: { target: '_blank', defaultProtocol: 'https' },
+      options: { target: '_blank', rel: 'noopener noreferrer', defaultProtocol: 'https' },
       clickhandler: new ClickHandler(),
     }
   },
   props: {
-    selectedTodo: { required: true, type: Object },
+    selectedTodo: { required: false, default: null, type: Object },
   },
   components: {
     colorPicker,
@@ -206,7 +229,7 @@ export default {
     toastMessage,
     timePicker,
     repeatingEvent,
-    comfirmModal,
+    confirmModal,
     descriptionTextArea
   },
   methods: {
@@ -318,9 +341,13 @@ export default {
       this.cListOptions = this.$store.getters.cTodoListIds;
     },
     moveToTodoList: function (newListID) {
-      if (newListID == "Invalid date" || newListID == "") return;
+      if (newListID instanceof Date) {
+        if (Number.isNaN(newListID.getTime())) return;
+        newListID = dayjs(newListID).format("YYYYMMDD");
+      }
+      if (typeof newListID !== "string" || newListID === "") return;
 
-      if (moment(newListID, "YYYYMMDD", true).isValid()) {
+      if (dayjs(newListID, "YYYYMMDD", true).isValid()) {
         this.pickedCListName = "";
         this.pickedCList = "";
       } else {
@@ -352,40 +379,37 @@ export default {
         this.loadToDoFormDB(newListID);
       }
     },
-    loadToDoFormDB: function (newListID) {
-      let db_req = dbRepository.open();
-      var instancePointer = this;
-      db_req.onsuccess = function (event) {
-        let db = event.target.result;
-        var get_req = dbRepository.get(db, "todo_lists", newListID);
-        get_req.onsuccess = function (event) {
-          let newTodoList = event.target.result ? event.target.result : [];
-          newTodoList.push(instancePointer.todo);
-          instancePointer.todoList = newTodoList;
-          instancePointer.index = newTodoList.length - 1;
-          this.updateTodoList(newListID, instancePointer.todoList);
-        }.bind(this);
-      }.bind(this);
+    loadToDoFormDB: async function (newListID) {
+      try {
+        const storedList = await dbRepository.get("todo_lists", newListID);
+        const newTodoList = storedList || [];
+        newTodoList.push(this.todo);
+        this.todoList = newTodoList;
+        this.index = newTodoList.length - 1;
+        this.updateTodoList(newListID, this.todoList);
+      } catch (error) {
+        console.error("Error loading todo list from database", newListID, error);
+      }
     },
     removeTodo: function () {
       this.$store.commit("setUndoElement", { type: 'task', todo: this.todo, index: this.index });
       this.$store.commit("removeTodo", { toDoListId: this.todo.listId, index: this.index });
       this.updateTodoList(this.todo.listId, this.$store.getters.todoLists[this.todo.listId]);
-      let toast = new Toast(document.getElementById("taskRemoved"));
+      let toast = Toast.getOrCreateInstance(document.getElementById("taskRemoved"));
       toast.show();
     },
     undoRemoveTask: function () {
       let obj = this.$store.getters.undoElement;
       this.$store.commit("insertTodo", { toDoListId: obj.todo.listId, index: obj.index, toDo: obj.todo });
       this.updateTodoList(obj.todo.listId, this.$store.getters.todoLists[obj.todo.listId]);
-      let toast = new Toast(document.getElementById("taskRemoved"));
+      let toast = Toast.getOrCreateInstance(document.getElementById("taskRemoved"));
       toast.hide();
     },
     removeAll: function () {
-      let modal = new Modal(document.getElementById("removeReModalToDoDetails"), { backdrop: "static", });
+      let modal = Modal.getOrCreateInstance(document.getElementById("removeReModalToDoDetails"), { backdrop: "static", });
       modal.show();
     },
-    removeAllComfirmed() {
+    removeAllConfirmed() {
       repeatingEventRepository.remove(this.todo.repeatingEvent);
       this.$store.commit("removeRepeatingEvent", this.todo.repeatingEvent);
       this.$store.getters.selectedDates.forEach((date) => {
@@ -393,11 +417,11 @@ export default {
       });
       this.$store.commit("resetRepeatingEventDateCache");
       this.$store.commit("loadRepeatingEventDateCache", this.$store.getters.repeatingEventList);
-      let toast = new Toast(document.getElementById("recurrentTaskRemoved"));
+      let toast = Toast.getOrCreateInstance(document.getElementById("recurrentTaskRemoved"));
       toast.show();
     },
     removeAllCanceled() {
-      let modal = new Modal(document.getElementById("toDoModal"));
+      let modal = Modal.getOrCreateInstance(document.getElementById("toDoModal"));
       modal.show();
     },
     duplicateTodo: function () {
@@ -422,12 +446,12 @@ export default {
         this.updateTodoList(this.todo.listId, this.$store.getters.todoLists[this.todo.listId]);
       }
 
-      let toast = new Toast(document.getElementById("taskDuplicated"));
+      let toast = Toast.getOrCreateInstance(document.getElementById("taskDuplicated"));
       toast.show();
     },
     async copyTodo() {
       await navigator.clipboard.writeText(this.todoToString());
-      let toast = new Toast(document.getElementById("copiedTaskToClipboard"));
+      let toast = Toast.getOrCreateInstance(document.getElementById("copiedTaskToClipboard"));
       toast.show();
     },
     todoToString() {
@@ -505,11 +529,11 @@ export default {
         this.todo["alarm"] = false;
         this.todo["repeatingEvent"] = null;
       }
-      this.showingCalendar = moment(this.todo.listId, "YYYYMMDD", true).isValid();
+      this.showingCalendar = dayjs(this.todo.listId, "YYYYMMDD", true).isValid();
       this.getCListOptions();
       this.loadingView = true;
       if (this.showingCalendar) {
-        this.pickedDate = moment(this.todo.listId).toDate();
+        this.pickedDate = parseDateId(this.todo.listId).toDate();
         this.pickedCList = "";
         this.pickedCListName = "";
       } else {
@@ -527,8 +551,9 @@ export default {
     },
     pickedDate: function (newVal) {
       if (this.loadingView) return;
+      if (!(newVal instanceof Date) || Number.isNaN(newVal.getTime())) return;
 
-      var newListId = moment(newVal).format("YYYYMMDD");
+      var newListId = dayjs(newVal).format("YYYYMMDD");
       if (newListId != this.todo.listId) {
         this.moveToTodoList(newListId);
       }
@@ -567,7 +592,7 @@ export default {
 </script>
 
 <style scoped lang="scss">
-@import "/src/assets/style/globalVars.scss";
+@use "../../assets/style/globalVars.scss" as *;
 
 .modal-dialog {
   max-height: 80%;
