@@ -180,7 +180,15 @@
     "task": "일",
     "Frecuency": "빈도",
     "print": "PDF / 인쇄",
-    "showAll": "모두 보이기"
+    "showAll": "모두 보이기",
+    "loading": "Loading...",
+    "moreOptions": "More options",
+    "openMenu": "Open menu",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "noColor": "No color"
   },
   "todoDetails": {
     "taskTitle": "작업 제목",

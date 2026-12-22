@@ -180,7 +180,15 @@
     "task": "Aufgabe",
     "Frecuency": "Häufigkeit",
     "print": "PDF / Drucken",
-    "showAll": "Zeige alles"
+    "showAll": "Zeige alles",
+    "loading": "Loading...",
+    "moreOptions": "More options",
+    "openMenu": "Open menu",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "noColor": "No color"
   },
   "todoDetails": {
     "taskTitle": "Aufgabentitel",

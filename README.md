@@ -101,8 +101,10 @@ You'll need git, [Node.JS](https://nodejs.org/en/) 22.13 or newer (v24 LTS recom
 git clone https://github.com/manuelernestog/weektodo
 cd weektodo
 yarn install
-yarn run serve // to run web version
-yarn run electron:serve // to run native version
+yarn dev # run the web version
+yarn electron:dev # run the native (Electron) version
+yarn test # run the test suite
+yarn lint # run ESLint
 ```
 
 ### Docker
@@ -135,15 +137,15 @@ Currently the system is developed in multiple languages, you can send me a corre
 
 You can find the base file with all the used words in english [here](src/assets/languages/en.json/)
 
-For add a new language Fork the repo and create a Pull Request creating a new file of the `translations/en.json` and name he file acording the [language code](https://gist.github.com/Josantonius/b455e315bc7f790d14b136d61d9ae469). 
+To add a new language, fork the repo and create a Pull Request adding a new file alongside `src/assets/languages/en.json`, named according to the [language code](https://gist.github.com/Josantonius/b455e315bc7f790d14b136d61d9ae469).
 
-If this is to dificult, you can donwload this [file](src/assets/languages/en.json/), translate it and send the file to the email contact@weektodo.me
+If this is too difficult, you can download [en.json](src/assets/languages/en.json), translate it and send the file to contact@weektodo.me
  
 ## Contributing
 
 Weektodo is open-source. Pull requests and contributions are welcome! There are three ways to contribute: grab a [bug report](https://github.com/manuelernestog/issues?q=is%3Aopen+is%3Aissue+label%3Abug) or [feature suggestion](https://github.com/manuelernestog/issues?q=is%3Aissue+is%3Aopen+label%3Afeature) that has been marked `accepted` and dig in.
 
-Read [Contributing.md](/CONTRIBUTING.md) for more information.
+Read [CONTRIBUTING.md](/CONTRIBUTING.md) for more information.
 
 ## Author
 

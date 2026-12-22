@@ -180,7 +180,15 @@
     "task": "任務",
     "Frecuency": "頻率",
     "print": "PDF/打印",
-    "showAll": "顯示所有"
+    "showAll": "顯示所有",
+    "loading": "Loading...",
+    "moreOptions": "More options",
+    "openMenu": "Open menu",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "noColor": "No color"
   },
   "todoDetails": {
     "taskTitle": "任務名稱",

@@ -252,7 +252,7 @@ export default {
       migrations.migrate();
     }
 
-    if (Notification.permission === "default") {
+    if (typeof Notification !== "undefined" && Notification.permission === "default") {
       Notification.requestPermission();
     }
     this.$store.commit("loadCustomTodoListsIds", customToDoListIdsRepository.load());
@@ -375,9 +375,14 @@ export default {
     },
     hideSplash: function () {
       if (this.isElectron()) {
-        if (electronBridge.isWindowVisible()) {
-          this.$refs.splash.hideSplash();
-        }
+        electronBridge
+          .isWindowVisible()
+          .then((visible) => {
+            if (visible && this.$refs.splash) {
+              this.$refs.splash.hideSplash();
+            }
+          })
+          .catch(() => {});
       } else {
         this.$refs.splash.hideSplash();
       }
@@ -499,8 +504,13 @@ export default {
 
       setTimeout(
         function () {
-          if (isElectron() && !electronBridge.isWindowVisible()) {
-            window.location.reload();
+          if (isElectron()) {
+            electronBridge
+              .isWindowVisible()
+              .then((visible) => {
+                if (!visible) window.location.reload();
+              })
+              .catch(() => {});
           }
           this.refreshTodayNotifications();
           this.resetAppOnDayChange();

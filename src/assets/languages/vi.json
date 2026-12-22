@@ -180,7 +180,15 @@
     "task": "Công việc",
     "Frecuency": "Tần suất",
     "print": "PDF / In",
-    "showAll": "Hiển thị tất cả"
+    "showAll": "Hiển thị tất cả",
+    "loading": "Loading...",
+    "moreOptions": "More options",
+    "openMenu": "Open menu",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "noColor": "No color"
   },
   "todoDetails": {
     "taskTitle": "Tiêu đề Công việc",

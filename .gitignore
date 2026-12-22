@@ -20,4 +20,8 @@ pnpm-debug.log*
 /dist_electron
 /out
 
+# Playwright
+/test-results
+/playwright-report
+
 .env

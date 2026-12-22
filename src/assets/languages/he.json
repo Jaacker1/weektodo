@@ -180,7 +180,15 @@
     "task": "משימה",
     "Frecuency": "תדירות",
     "print": "PDF / הדפסה",
-    "showAll": "הצג הכול"
+    "showAll": "הצג הכול",
+    "loading": "Loading...",
+    "moreOptions": "More options",
+    "openMenu": "Open menu",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "noColor": "No color"
   },
   "todoDetails": {
     "taskTitle": "כותרת המשימה",

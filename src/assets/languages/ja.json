@@ -180,7 +180,15 @@
     "task": "仕事",
     "Frecuency": "周波数",
     "print": "PDF / 印刷",
-    "showAll": "すべて表示する"
+    "showAll": "すべて表示する",
+    "loading": "Loading...",
+    "moreOptions": "More options",
+    "openMenu": "Open menu",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "noColor": "No color"
   },
   "todoDetails": {
     "taskTitle": "タスクタイトル",

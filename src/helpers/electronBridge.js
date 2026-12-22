@@ -9,7 +9,7 @@ const noop = () => {};
 const webFallback = {
   isElectron: false,
   showCurrentWindow: noop,
-  isWindowVisible: () => false,
+  isWindowVisible: () => Promise.resolve(false),
   matchOpenOnStartup: noop,
   setOpenOnStartup: noop,
   setRunInBackground: noop,

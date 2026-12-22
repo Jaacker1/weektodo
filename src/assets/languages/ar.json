@@ -180,7 +180,15 @@
     "task": "مهمة",
     "Frecuency": "تكرار",
     "print": "قوات الدفاع الشعبي / الطباعة",
-    "showAll": "عرض الكل"
+    "showAll": "عرض الكل",
+    "loading": "Loading...",
+    "moreOptions": "More options",
+    "openMenu": "Open menu",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "noColor": "No color"
   },
   "todoDetails": {
     "taskTitle": "عنوان المهمة",

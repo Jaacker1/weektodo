@@ -5,7 +5,7 @@ let initialChecksListener = null;
 const api = {
   isElectron: true,
   showCurrentWindow: () => ipcRenderer.send("show-current-window"),
-  isWindowVisible: () => ipcRenderer.sendSync("is-windows-visible") === true,
+  isWindowVisible: () => ipcRenderer.invoke("is-windows-visible"),
   matchOpenOnStartup: (enabled) => ipcRenderer.send("match-open-on-startup", Boolean(enabled)),
   setOpenOnStartup: (enabled) => ipcRenderer.send("set-open-on-startup", Boolean(enabled)),
   setRunInBackground: (enabled) => ipcRenderer.send("set-run-in-background", Boolean(enabled)),

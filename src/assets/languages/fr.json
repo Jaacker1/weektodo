@@ -180,7 +180,15 @@
     "task": "Tâche",
     "Frecuency": "Fréquence",
     "print": "PDF / Imprimer",
-    "showAll": "Afficher tout"
+    "showAll": "Afficher tout",
+    "loading": "Loading...",
+    "moreOptions": "More options",
+    "openMenu": "Open menu",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "noColor": "No color"
   },
   "todoDetails": {
     "taskTitle": "Titre de la tâche",

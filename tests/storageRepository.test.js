@@ -38,4 +38,44 @@ describe("storageRepository", () => {
       customTodoListIds: "[]",
     });
   });
+
+  describe("load_json", () => {
+    it("loads valid config and custom list ids", () => {
+      storageRepository.load_json({
+        config: '{"language":"es"}',
+        customTodoListIds: '[{"id":1}]',
+      });
+
+      expect(localStorage.getItem("config")).toBe('{"language":"es"}');
+      expect(localStorage.getItem("customTodoListIds")).toBe('[{"id":1}]');
+    });
+
+    it("removes config when it is missing or not a JSON object", () => {
+      for (const config of [undefined, "", "{not json", "null", "[]", "123", 42, {}]) {
+        localStorage.setItem("config", '{"language":"es"}');
+        storageRepository.load_json({ config, customTodoListIds: "[]" });
+        expect(localStorage.getItem("config")).toBeNull();
+      }
+    });
+
+    it("falls back to an empty list when custom list ids are invalid", () => {
+      for (const customTodoListIds of [undefined, "", "{not json", "null", "{}", "123", []]) {
+        localStorage.setItem("customTodoListIds", '[{"id":1}]');
+        storageRepository.load_json({ config: "{}", customTodoListIds });
+        expect(localStorage.getItem("customTodoListIds")).toBe("[]");
+      }
+    });
+
+    it("resets application keys when input is not an object", () => {
+      localStorage.setItem("config", '{"language":"es"}');
+      localStorage.setItem("customTodoListIds", '[{"id":1}]');
+      localStorage.setItem("unrelated", "keep");
+
+      storageRepository.load_json(null);
+
+      expect(localStorage.getItem("config")).toBeNull();
+      expect(localStorage.getItem("customTodoListIds")).toBe("[]");
+      expect(localStorage.getItem("unrelated")).toBe("keep");
+    });
+  });
 });

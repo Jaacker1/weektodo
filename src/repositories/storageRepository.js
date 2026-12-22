@@ -1,5 +1,17 @@
 const APP_KEYS = ["config", "customTodoListIds"];
 
+function isPlainObject(value) {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
+
+function parseJson(raw) {
+  try {
+    return JSON.parse(raw);
+  } catch (error) {
+    return undefined;
+  }
+}
+
 export default {
   get(key) {
     try {
@@ -28,7 +40,23 @@ export default {
     return values;
   },
   load_json(data) {
-    localStorage.setItem("config", data["config"]);
-    localStorage.setItem("customTodoListIds", typeof data["customTodoListIds"] === "string" ? data["customTodoListIds"] : "[]");
+    const source = isPlainObject(data) ? data : {};
+    const rawConfig = typeof source.config === "string" ? source.config : null;
+    const config = rawConfig === null ? undefined : parseJson(rawConfig);
+
+    if (isPlainObject(config)) {
+      localStorage.setItem("config", rawConfig);
+    } else {
+      localStorage.removeItem("config");
+    }
+
+    const rawIds = typeof source.customTodoListIds === "string" ? source.customTodoListIds : null;
+    const ids = rawIds === null ? undefined : parseJson(rawIds);
+
+    if (Array.isArray(ids)) {
+      localStorage.setItem("customTodoListIds", rawIds);
+    } else {
+      localStorage.setItem("customTodoListIds", "[]");
+    }
   },
 };

@@ -180,7 +180,15 @@
     "task": "Compito",
     "Frecuency": "Frequenza",
     "print": "PDF / Stampa",
-    "showAll": "Mostra tutto"
+    "showAll": "Mostra tutto",
+    "loading": "Loading...",
+    "moreOptions": "More options",
+    "openMenu": "Open menu",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "noColor": "No color"
   },
   "todoDetails": {
     "taskTitle": "Nome attività",

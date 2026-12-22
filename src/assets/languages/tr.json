@@ -180,7 +180,15 @@
     "task": "Görev",
     "Frecuency": "frekans",
     "print": "PDF / Yazdır",
-    "showAll": "Hepsini Göster ↓"
+    "showAll": "Hepsini Göster ↓",
+    "loading": "Loading...",
+    "moreOptions": "More options",
+    "openMenu": "Open menu",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "noColor": "No color"
   },
   "todoDetails": {
     "taskTitle": "Görev Başlığı",

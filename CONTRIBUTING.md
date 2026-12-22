@@ -33,9 +33,34 @@ You'll need git, [Node.JS](https://nodejs.org/en/) 22.13 or newer (v24 LTS recom
 git clone https://github.com/manuelernestog/weektodo
 cd weektodo
 yarn install
-yarn run serve // to run web version
-yarn run electron:serve // to run native version
+yarn dev # run the web version
+yarn electron:dev # run the native (Electron) version
+yarn test # run the test suite
+yarn test:watch # run tests in watch mode
+yarn test:coverage # run tests with coverage
+yarn lint # run ESLint
+yarn build # build the web version
 ```
+
+### Schema changes and migrations
+
+Configuration lives in `localStorage` and is upgraded by `src/migrations/migrations.js`.
+On startup, `src/App.vue` compares `src/version.json` with the stored `config.version` and
+calls `migrations.migrate()` when they differ.
+
+When you add, remove, or rename a config key:
+
+1. Update the defaults in `src/repositories/configRepository.js`.
+2. Add a migration function in `src/migrations/migrations.js` that detects the old state
+   (for example, with a key-presence check or range check), fills in defaults, and persists
+   the config through `configRepository.update(config)`. Never throw or `return` early from a
+   migration: every migration function runs on every upgrade.
+3. Call the new function from `migrate()`.
+4. Bump `src/version.json` (and `package.json` `version`) so existing installs run the migration.
+
+Migrations must be idempotent and safe to run on any older version. For IndexedDB schema
+changes, bump `DB_VERSION` in `src/repositories/dbRepository.js` and handle the new stores or
+data transformations inside `request.onupgradeneeded`.
 
 # Where to Contribute
 

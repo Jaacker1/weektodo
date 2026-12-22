@@ -203,7 +203,15 @@
     "task": "Zadanie",
     "newTask": "Nowe zadanie",
     "print": "PDF / Drukuj",
-    "showAll": "Pokaż wszystko"
+    "showAll": "Pokaż wszystko",
+    "loading": "Loading...",
+    "moreOptions": "More options",
+    "openMenu": "Open menu",
+    "previousWeek": "Previous week",
+    "nextWeek": "Next week",
+    "scrollLeft": "Scroll left",
+    "scrollRight": "Scroll right",
+    "noColor": "No color"
   },
   "welcome": {
     "allReady": "Wszystko gotowe",

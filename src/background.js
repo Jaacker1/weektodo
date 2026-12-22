@@ -53,7 +53,6 @@ function isTrustedSender(event) {
 function registerIpcHandlers() {
   const handlers = {
     "show-current-window": showCurrentWindow,
-    "is-windows-visible": isWindowsVisible,
     "match-open-on-startup": matchOpenOnStartup,
     "set-open-on-startup": setOpenOnStartup,
     "set-run-in-background": setRunInBackground,
@@ -72,6 +71,12 @@ function registerIpcHandlers() {
   ipcMain.on("open-external", (event, url) => {
     if (!isTrustedSender(event)) return;
     openExternalUrl(url);
+  });
+
+  ipcMain.handle("is-windows-visible", (event) => {
+    if (!isTrustedSender(event)) return false;
+    const win = BrowserWindow.fromWebContents(event.sender);
+    return Boolean(win && !win.isDestroyed() && win.isVisible());
   });
 }
 
@@ -131,7 +136,7 @@ async function createWindow() {
   });
 
   mainWindow.on("restore", function () {
-    setTimeout(hideSplashScreen, 4500);
+    setTimeout(() => hideSplashScreen(mainWindow), 4500);
   });
 
   if (rendererDevUrl) {
@@ -157,7 +162,7 @@ if (!gotTheLock) {
     } else {
       createWindow();
     }
-    setTimeout(hideSplashScreen, 5000);
+    setTimeout(() => hideSplashScreen(mainWindow), 5000);
   });
   app.on("window-all-closed", () => {
     if (process.platform !== "darwin") {
@@ -194,23 +199,20 @@ if (!gotTheLock) {
   }
 }
 
-function hideSplashScreen() {
-  mainWindow.webContents.executeJavaScript(
-    "if(document.getElementById('splashScreen')) document.getElementById('splashScreen').classList.add('hiddenSplashScreen');"
-  );
+function hideSplashScreen(win = mainWindow) {
+  if (!win || win.isDestroyed() || win.webContents.isDestroyed()) return;
+  win.webContents
+    .executeJavaScript(
+      "if(document.getElementById('splashScreen')) document.getElementById('splashScreen').classList.add('hiddenSplashScreen');"
+    )
+    .catch(() => {});
 }
 
 function showCurrentWindow(event) {
-  const webContents = event.sender;
-  const win = BrowserWindow.fromWebContents(webContents);
-  if (config.get("isMaximized")) mainWindow.maximize();
+  const win = BrowserWindow.fromWebContents(event.sender);
+  if (!win) return;
+  if (config.get("isMaximized")) win.maximize();
   showWindow(win);
-}
-
-function isWindowsVisible(event) {
-  const webContents = event.sender;
-  const win = BrowserWindow.fromWebContents(webContents);
-  event.returnValue = win.isVisible();
 }
 
 function getAutoLauncher() {
@@ -279,13 +281,16 @@ async function matchOpenOnStartup(event, openOnStartup) {
   }
 }
 
-function showWindow(window) {
+function showWindow(win) {
+  if (!win || win.isDestroyed()) return;
   if (process.platform === "darwin") app.dock.show();
-  window.show();
+  win.show();
   if (SplashScreenIsHidden) {
     SplashScreenIsHidden = false;
     setTimeout(function () {
-      mainWindow.webContents.send("initial-checks");
+      if (!win.isDestroyed() && !win.webContents.isDestroyed()) {
+        win.webContents.send("initial-checks");
+      }
     }, 4000);
   }
 }
@@ -321,7 +326,7 @@ function createTray() {
       click() {
         if (config.get("isMaximized")) mainWindow.maximize();
         showWindow(mainWindow);
-        setTimeout(hideSplashScreen, 5000);
+        setTimeout(() => hideSplashScreen(mainWindow), 5000);
       },
     },
     {
