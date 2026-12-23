@@ -201,6 +201,29 @@ i {
 .dark-theme .modal-content {
   background-color: #21262d;
   border: 1px solid #30363d;
+  /* Bootstrap's .modal-content forces an explicit dark body color, which
+     makes text unreadable on the dark modal background. */
+  color: #c9d1d9;
+
+  .modal-title,
+  .form-check-label,
+  .form-check-inline,
+  label,
+  text,
+  p,
+  h4,
+  h5,
+  h6,
+  .nav-link,
+  .btn-outline-primary,
+  .btn-outline-secondary,
+  .dropdown-item {
+    color: #c9d1d9;
+  }
+
+  .btn-close {
+    filter: invert(1);
+  }
 }
 
 .close-modal {
