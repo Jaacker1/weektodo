@@ -33,6 +33,22 @@
       v-keyboard-click
     ></i>
     <i
+      class="bi-search"
+      data-bs-toggle="modal"
+      data-bs-target="#searchModal"
+      :title="$t('ui.search')"
+      :aria-label="$t('ui.search')"
+      v-keyboard-click
+    ></i>
+    <i
+      class="bi-graph-up"
+      data-bs-toggle="modal"
+      data-bs-target="#statsModal"
+      :title="$t('ui.statistics')"
+      :aria-label="$t('ui.statistics')"
+      v-keyboard-click
+    ></i>
+    <i
       class="bi-person-circle"
       data-bs-toggle="modal"
       data-bs-target="#profileModal"
@@ -159,10 +175,12 @@ export default {
   mounted() {
     window.addEventListener("beforeprint", this.onBeforePrint);
     window.addEventListener("afterprint", this.onAfterPrint);
+    window.addEventListener("weektodo:go-to-date", this.onGoToDate);
   },
   beforeUnmount() {
     window.removeEventListener("beforeprint", this.onBeforePrint);
     window.removeEventListener("afterprint", this.onAfterPrint);
+    window.removeEventListener("weektodo:go-to-date", this.onGoToDate);
   },
   methods: {
     onBeforePrint: function () {
@@ -188,6 +206,9 @@ export default {
     },
     setTodayDate: function () {
       this.$emit("changeDate", dayjs().format("YYYYMMDD"));
+    },
+    onGoToDate: function (event) {
+      this.$emit("changeDate", event.detail);
     },
     newCustomTodoList: function () {
       const customTodoListId = { listId: dayjs().format("YYYYMMDDTHHmmssS"), listName: "" };

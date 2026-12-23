@@ -147,6 +147,8 @@
       <recurrent-events-modal></recurrent-events-modal>
       <importing-modal :id="'importingModal'" :text="$t('settings.importing')"></importing-modal>
       <importing-modal :id="'exportingModal'" :text="$t('settings.exporting')"></importing-modal>
+      <search-modal></search-modal>
+      <stats-modal></stats-modal>
 
       <reorder-custom-lists-modal @reset-custom-list="resetCustomList"></reorder-custom-lists-modal>
       <profile-modal></profile-modal>
@@ -213,6 +215,8 @@ const importingModal = defineAsyncComponent(() => import("./views/importingModal
 const RecurrentEventsModal = defineAsyncComponent(() => import("./views/RecurrentEventsModal.vue"));
 const ReorderCustomListsModal = defineAsyncComponent(() => import("./views/ReorderCustomListsModal.vue"));
 const profileModal = defineAsyncComponent(() => import("./views/profileModal.vue"));
+const searchModal = defineAsyncComponent(() => import("./views/searchModal.vue"));
+const statsModal = defineAsyncComponent(() => import("./views/statsModal.vue"));
 
 export default {
   name: "App",
@@ -233,6 +237,8 @@ export default {
     ReorderCustomListsModal,
     clearListModal,
     profileModal,
+    searchModal,
+    statsModal,
     toastMessage,
     activeToDo,
   },
@@ -283,6 +289,7 @@ export default {
     this.calendarHeight = this.$store.getters.config.calendarHeight;
     window.addEventListener("resize", this.weekResetScroll);
     document.onreadystatechange = this.handleDocumentReadyStateChange;
+    window.addEventListener("keydown", this.handleGlobalShortcuts);
 
     if (isElectron()) {
       if (this.$store.getters.config.firstTimeOpen) electronBridge.showCurrentWindow();
@@ -301,6 +308,7 @@ export default {
   },
   beforeUnmount() {
     window.removeEventListener("resize", this.weekResetScroll);
+    window.removeEventListener("keydown", this.handleGlobalShortcuts);
     document.removeEventListener("mousemove", this.resizerMouseMoveHandler);
     document.removeEventListener("mouseup", this.resizerMouseUpHandler);
     clearTimeout(this.splashTimeout);
@@ -312,6 +320,18 @@ export default {
     }
   },
   methods: {
+    handleGlobalShortcuts: function (e) {
+      const isShortcut = (e.ctrlKey || e.metaKey) && !e.altKey && !e.shiftKey && (e.key === "k" || e.key === "K" || e.key === "f" || e.key === "F");
+      if (!isShortcut) return;
+      // Don't hijack the browser's find while editing text fields.
+      const target = e.target;
+      if (target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        if (e.key.toLowerCase() !== "k") return;
+      }
+      e.preventDefault();
+      const modal = Modal.getOrCreateInstance(document.getElementById("searchModal"));
+      if (!modal.isShown) modal.show();
+    },
     handleDocumentReadyStateChange: function () {
       if (document.readyState === "complete") {
         this.documentReady = true;

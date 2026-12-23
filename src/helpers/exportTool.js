@@ -5,8 +5,9 @@ import migrations from "../migrations/migrations";
 import electronBridge, { isElectron } from "./electronBridge";
 
 export default {
-  async export() {
-    const filename = "WeekToDoBackup.wtdb";
+  async export(profileName) {
+    const suffix = profileName ? `-${sanitizeFilename(profileName)}` : "";
+    const filename = `WeekToDoBackup${suffix}.wtdb`;
     try {
       const data = storageRepository.as_json();
       data.todoLists = await dbRepository.selectAll("todo_lists");
@@ -81,6 +82,14 @@ function createExportLink(filename, fileBody) {
 }
 
 const MAX_BACKUP_SIZE = 25 * 1024 * 1024;
+
+export function sanitizeFilename(name) {
+  return String(name)
+    .replace(/[\\/:*?"<>|]/g, "")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 60);
+}
 
 function isPlainObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);

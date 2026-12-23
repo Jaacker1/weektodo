@@ -45,9 +45,35 @@
                 @click="askDelete(profile)"
                 v-keyboard-click
               ></i>
+              <i
+                v-if="profile.id === activeId"
+                class="bi-box-arrow-up profile-action"
+                role="button"
+                tabindex="0"
+                :title="$t('profiles.export')"
+                :aria-label="$t('profiles.export')"
+                @click="exportActive()"
+                v-keyboard-click
+              ></i>
+              <i
+                v-if="profile.id === activeId"
+                class="bi-box-arrow-down profile-action"
+                role="button"
+                tabindex="0"
+                :title="$t('profiles.import')"
+                :aria-label="$t('profiles.import')"
+                @click="askImport()"
+                v-keyboard-click
+              ></i>
               <i v-if="profile.id === activeId" class="bi-check-circle profile-active" :title="$t('profiles.current')"></i>
             </li>
           </ul>
+
+          <div class="profile-hint text-muted" v-if="profiles.length > 1">
+            {{ $t("profiles.exportHint") }}
+          </div>
+
+          <input type="file" ref="importFileInput" accept=".wtdb,.json" style="display: none" @change="importFile($event)" />
 
           <div class="input-group mt-3" v-if="creating">
             <input
@@ -86,11 +112,21 @@
       ico="bi-box-arrow-in-right"
       @onOk="confirmSwitch"
     ></confirm-modal>
+
+    <confirm-modal
+      id="profileImportConfirmModal"
+      :title="$t('profiles.importConfirmTitle')"
+      :text="$t('profiles.importConfirmText', { name: activeName })"
+      :okText="$t('profiles.import')"
+      ico="bi-box-arrow-down"
+      @onOk="confirmImport"
+    ></confirm-modal>
 </template>
 
 <script>
 import { Modal } from "bootstrap";
 import confirmModal from "../components/confirmModal.vue";
+import exportTool from "../helpers/exportTool";
 
 export default {
   name: "profileModal",
@@ -137,6 +173,29 @@ export default {
         if (ok && id === this.activeId) window.location.reload();
       });
     },
+    exportActive() {
+      const exportingModal = Modal.getOrCreateInstance(document.getElementById("exportingModal"), { backdrop: "static" });
+      exportingModal.show();
+      exportTool.export(this.activeName);
+    },
+    askImport() {
+      Modal.getOrCreateInstance(document.getElementById("profileImportConfirmModal")).show();
+    },
+    confirmImport() {
+      // Close the profile modal first so the importing modal is on top,
+      // then open the native file picker.
+      const profileModalInstance = Modal.getInstance(document.getElementById("profileModal"));
+      if (profileModalInstance) profileModalInstance.hide();
+      this.$refs.importFileInput.value = "";
+      this.$refs.importFileInput.click();
+    },
+    importFile(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const importingModal = Modal.getOrCreateInstance(document.getElementById("importingModal"), { backdrop: "static" });
+      importingModal.show();
+      exportTool.import(event);
+    },
     confirmCreate() {
       const name = this.newName.trim();
       if (!name) return;
@@ -155,6 +214,10 @@ export default {
     activeId() {
       const active = this.$store.getters["profile/activeProfile"];
       return active ? active.id : null;
+    },
+    activeName() {
+      const active = this.$store.getters["profile/activeProfile"];
+      return active ? active.name : "";
     },
   },
 };
@@ -211,5 +274,10 @@ export default {
 
 .profile-active {
   color: #6f42c1;
+}
+
+.profile-hint {
+  font-size: 0.78rem;
+  margin-top: 8px;
 }
 </style>

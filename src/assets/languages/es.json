@@ -188,7 +188,12 @@
     "task": "Tarea",
     "Frecuency": "Frecuencia",
     "print": "PDF / Imprimir",
-    "showAll": "Mostrar todo"
+    "showAll": "Mostrar todo",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar tareas...",
+    "noResults": "Sin resultados",
+    "moreResults": "{count} resultados más",
+    "statistics": "Estadísticas"
   },
   "todoDetails": {
     "taskTitle": "Título de la tarea",
@@ -240,6 +245,28 @@
     "switchConfirmTitle": "¿Cambiar de perfil?",
     "switchConfirmText": "La aplicación se recargará para abrir el perfil \"{name}\".",
     "namePlaceholder": "Nombre del perfil",
-    "current": "Perfil actual"
+    "current": "Perfil actual",
+    "export": "Exportar",
+    "import": "Importar",
+    "exportHint": "La exportación e importación afectan al perfil activo.",
+    "importConfirmTitle": "Importar datos",
+    "importConfirmText": "Esto reemplazará TODOS los datos del perfil \"{name}\" con el archivo de copia de seguridad. Esta acción es irreversible."
+  },
+  "chatbot": {
+    "title": "Asistente IA",
+    "model": "Modelo",
+    "loadingModels": "Cargando modelos...",
+    "emptyState": "Pregúntame lo que quieras sobre tu tarea. Funciona con Ollama.",
+    "thinking": "Pensando",
+    "inputPlaceholder": "Escribe tu mensaje...",
+    "connectionError": "No se pudo conectar con Ollama. Asegúrate de que esté corriendo (ollama serve) y, si usas la versión web, inícialo con OLLAMA_ORIGINS=*."
+  },
+  "stats": {
+    "completed": "Completadas",
+    "pending": "Pendientes",
+    "completionRate": "Completado",
+    "streak": "Racha (días)",
+    "noData": "No hay datos de tareas todavía.",
+    "lastDays": "Últimos {days} días"
   }
 }

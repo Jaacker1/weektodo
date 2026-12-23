@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isValidBackup } from "../src/helpers/exportTool";
+import { isValidBackup, sanitizeFilename } from "../src/helpers/exportTool";
 
 function validBackup() {
   return {
@@ -84,5 +84,24 @@ describe("isValidBackup", () => {
   it("rejects malformed custom list ids", () => {
     expect(isValidBackup({ ...validBackup(), customTodoListIds: '["not-an-object"]' })).toBe(false);
     expect(isValidBackup({ ...validBackup(), customTodoListIds: '[{"listId":"1","listName":"A"}]' })).toBe(true);
+  });
+});
+
+describe("sanitizeFilename", () => {
+  it("keeps plain names unchanged", () => {
+    expect(sanitizeFilename("Personal")).toBe("Personal");
+    expect(sanitizeFilename("Mi Trabajo")).toBe("Mi Trabajo");
+  });
+
+  it("strips characters that are invalid in filenames", () => {
+    expect(sanitizeFilename('a/b\\c:d*e?f"g<h>i|j')).toBe("abcdefghij");
+  });
+
+  it("trims whitespace and collapses runs of spaces", () => {
+    expect(sanitizeFilename("  spaced   out  ")).toBe("spaced out");
+  });
+
+  it("limits the length to 60 characters", () => {
+    expect(sanitizeFilename("a".repeat(100)).length).toBe(60);
   });
 });

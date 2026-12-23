@@ -211,7 +211,12 @@
     "nextWeek": "Next week",
     "scrollLeft": "Scroll left",
     "scrollRight": "Scroll right",
-    "noColor": "No color"
+    "noColor": "No color",
+    "search": "Search",
+    "searchPlaceholder": "Search tasks...",
+    "noResults": "No results",
+    "moreResults": "{count} more results",
+    "statistics": "Statistics"
   },
   "welcome": {
     "allReady": "Wszystko gotowe",
@@ -240,6 +245,28 @@
     "switchConfirmTitle": "Switch profile?",
     "switchConfirmText": "The app will reload to open the profile \"{name}\".",
     "namePlaceholder": "Profile name",
-    "current": "Current profile"
+    "current": "Current profile",
+    "export": "Export",
+    "import": "Import",
+    "exportHint": "Export and import affect the currently active profile.",
+    "importConfirmTitle": "Import data",
+    "importConfirmText": "This will replace ALL data in the profile \"{name}\" with the backup file. This action is irreversible."
+  },
+  "stats": {
+    "completed": "Completed",
+    "pending": "Pending",
+    "completionRate": "Completion rate",
+    "streak": "Streak (days)",
+    "noData": "No task data yet.",
+    "lastDays": "Last {days} days"
+  },
+  "chatbot": {
+    "title": "AI Assistant",
+    "model": "Model",
+    "loadingModels": "Loading models...",
+    "emptyState": "Ask me anything about your task. Powered by Ollama.",
+    "thinking": "Thinking",
+    "inputPlaceholder": "Type your message...",
+    "connectionError": "Could not connect to Ollama. Make sure it is running (ollama serve) and, if you use the web version, start it with OLLAMA_ORIGINS=*."
   }
 }

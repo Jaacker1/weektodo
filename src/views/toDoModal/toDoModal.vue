@@ -27,31 +27,16 @@
                   </li>
                 </ul>
               </div>
-              <div v-if="showCL && showCal" class="d-flex align-items-center">
+              <div class="d-flex align-items-center">
                 <div class="selector-divider"></div>
                 <i
-                  id="btnGroupDrop1"
-                  class="bi-chevron-down p-2"
+                  class="bi-chat p-2"
                   type="button"
-                  data-bs-toggle="dropdown"
-                  :title="$t('ui.moreOptions')"
-                  :aria-label="$t('ui.moreOptions')"
+                  :title="$t('chatbot.title')"
+                  :aria-label="$t('chatbot.title')"
                   v-keyboard-click
+                  @click="openChat"
                 ></i>
-                <ul class="dropdown-menu" aria-labelledby="btnGroupDrop1">
-                  <li>
-                    <button class="dropdown-item" type="button" @click="showingCalendar = true">
-                      <i class="bi-calendar-check"></i>
-                      <span>{{ $t("settings.calendar") }}</span>
-                    </button>
-                  </li>
-                  <li>
-                    <button class="dropdown-item" type="button" @click="showingCalendar = false">
-                      <i class="bi-view-list"></i>
-                      <span>{{ $t("settings.customLists") }}</span>
-                    </button>
-                  </li>
-                </ul>
               </div>
             </div>
           </div>
@@ -168,6 +153,8 @@
   <confirm-modal :id="'removeReModalToDoDetails'" :title="$t('ui.removeRepeatingTask')"
     :text="$t('ui.repeatingTaskRemoveConfirm')" :ico="'bi-x-circle'" :okText="$t('ui.remove')" @on-ok="removeAllConfirmed"
     @on-cancel="removeAllCanceled"></confirm-modal>
+
+  <chat-modal ref="chatModal" :todo="todo"></chat-modal>
 </template>
 
 <script>
@@ -189,6 +176,7 @@ import linkifyStr from 'linkify-string';
 import ClickHandler from "@manuelernestog/click-handler";
 import tasksHelper from "../../helpers/tasksHelper";
 import descriptionTextArea from './descriptionTextArea.vue'
+import chatModal from "../chatModal.vue";
 
 export default {
   name: "toDoModal",
@@ -230,7 +218,8 @@ export default {
     timePicker,
     repeatingEvent,
     confirmModal,
-    descriptionTextArea
+    descriptionTextArea,
+    chatModal
   },
   methods: {
     removeSubTask: function (index) {
@@ -512,6 +501,9 @@ export default {
       if (document.activeElement.id == "toDoModal") {
         this.$refs.closeModal.click();
       }
+    },
+    openChat: function () {
+      this.$refs.chatModal.open();
     }
   },
   watch: {
