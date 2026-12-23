@@ -188,7 +188,6 @@ import customToDoListIdsRepository from "./repositories/customToDoListIdsReposit
 import splashScreen from "./components/splashScreen";
 import configRepository from "./repositories/configRepository";
 import { Modal, Toast } from "bootstrap";
-import axios from "axios";
 import migrations from "./migrations/migrations";
 import version_json from "./version.json";
 import electronBridge, { isElectron } from "./helpers/electronBridge";
@@ -244,6 +243,7 @@ export default {
       initialListLoaded: 0,
       initialChecksRegistered: false,
       splashTimeout: null,
+      documentReady: false,
     };
   },
   beforeCreate() {
@@ -311,8 +311,14 @@ export default {
   methods: {
     handleDocumentReadyStateChange: function () {
       if (document.readyState === "complete") {
-        this.splashTimeout = setTimeout(this.hideSplash, 4500);
+        this.documentReady = true;
+        // Fallback: hide the splash after 4.5s even if data loading hasn't finished.
+        this.scheduleSplashHide(4500);
       }
+    },
+    scheduleSplashHide: function (delay) {
+      if (this.splashTimeout !== null) return;
+      this.splashTimeout = setTimeout(this.hideSplash, delay);
     },
     weekMoveLeft: function () {
       this.selected_date = parseDateId(this.selected_date).subtract(1, "d").format("YYYYMMDD");
@@ -374,6 +380,8 @@ export default {
       return isElectron();
     },
     hideSplash: function () {
+      clearTimeout(this.splashTimeout);
+      this.splashTimeout = null;
       if (this.isElectron()) {
         electronBridge
           .isWindowVisible()
@@ -442,6 +450,12 @@ export default {
         this.initialListLoaded++;
         if (this.initialListLoaded == this.initialListToLoad) {
           this.initialLoadCompleted = true;
+          // Data is ready: dismiss the splash early instead of waiting the fallback timer.
+          if (this.documentReady) {
+            clearTimeout(this.splashTimeout);
+            this.splashTimeout = null;
+            this.scheduleSplashHide(300);
+          }
           if (this.$store.getters.config.moveOldTasks) {
             this.moveOldTasksToToday().then(() => {
               this.refreshTodayNotifications();
@@ -525,19 +539,22 @@ export default {
       let daysBefore = dayjs().startOf("day").diff(lastDayOpened.startOf("day"), "days");
       if (daysBefore <= 0) return;
 
+      const updates = [];
+      const autoReorder = this.$store.getters.config.autoReorderTasks;
       for (let i = 1; i <= daysBefore; i++) {
         let listId = dayjs().subtract(i, "d").format("YYYYMMDD");
         await this.$store.dispatch("loadTodoLists", listId);
         this.$store.commit("moveUndoneItems", { origenId: listId, destinyId: todayListId });
-        toDoListRepository.update(listId, this.$store.getters.todoLists[listId]);
-        if (this.$store.getters.config.autoReorderTasks) {
-          toDoListRepository.update(
-            todayListId,
-            tasksHelper.reorderTasksList(this.$store.getters.todoLists[todayListId])
-          );
+        updates.push([listId, this.$store.getters.todoLists[listId]]);
+      }
+
+      if (updates.length > 0) {
+        if (autoReorder) {
+          updates.push([todayListId, tasksHelper.reorderTasksList(this.$store.getters.todoLists[todayListId])]);
         } else {
-          toDoListRepository.update(todayListId, this.$store.getters.todoLists[todayListId]);
+          updates.push([todayListId, this.$store.getters.todoLists[todayListId]]);
         }
+        await toDoListRepository.updateMany(updates);
       }
     },
     setDividerPosition: function (position) {
@@ -560,9 +577,9 @@ export default {
     },
     checkForUpdates: function () {
       if (this.isElectron() && this.$store.getters.config.checkUpdates) {
-        axios
-          .get("https://app.weektodo.me/version.json")
-          .then((response) => this.showNewVersionToast(response))
+        fetch("https://app.weektodo.me/version.json")
+          .then((response) => response.json())
+          .then((data) => this.showNewVersionToast({ data }))
           .catch((error) => console.error(error.message));
       }
     },

@@ -5,7 +5,9 @@ import * as Sentry from "@sentry/vue";
 import configRepository from "./repositories/configRepository";
 import { i18n } from "./i18n";
 
-import "bootstrap";
+import "bootstrap/js/dist/modal";
+import "bootstrap/js/dist/toast";
+import "bootstrap/js/dist/dropdown";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 import "bootstrap-icons/font/bootstrap-icons.css";

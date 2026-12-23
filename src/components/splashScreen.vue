@@ -41,8 +41,6 @@
 </template>
 
 <script>
-import axios from "axios";
-
 export default {
   name: "splashScreen",
   data() {
@@ -53,9 +51,9 @@ export default {
     };
   },
   mounted() {
-    axios
-      .get("https://weektodo.me/api/sponsors")
-      .then((response) => this.renderSponsor(response))
+    fetch("https://weektodo.me/api/sponsors")
+      .then((response) => response.json())
+      .then((data) => this.renderSponsor({ data }))
       .catch((error) => console.error(error.message));
   },
   methods: {

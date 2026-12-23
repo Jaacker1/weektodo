@@ -113,6 +113,31 @@ export default {
     const copy = JSON.parse(JSON.stringify(obj));
     return runRequest(table, "readwrite", (store) => store.put(copy, id));
   },
+  updateMany(table, entries) {
+    return openDatabase().then(
+      (db) =>
+        new Promise((resolve, reject) => {
+          let transaction;
+          try {
+            transaction = db.transaction([table], "readwrite");
+          } catch (error) {
+            dbPromise = null;
+            reject(error);
+            return;
+          }
+
+          const store = transaction.objectStore(table);
+          for (const [id, obj] of entries) {
+            const copy = JSON.parse(JSON.stringify(obj));
+            store.put(copy, id);
+          }
+
+          transaction.oncomplete = () => resolve();
+          transaction.onerror = () => reject(transaction.error);
+          transaction.onabort = () => reject(transaction.error || new Error("Transaction aborted"));
+        })
+    );
+  },
   delete(table, id) {
     return runRequest(table, "readwrite", (store) => store.delete(id));
   },
