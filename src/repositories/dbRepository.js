@@ -1,10 +1,35 @@
-const DB_NAME = "weekToDo";
 const DB_VERSION = 4;
 const STORES = ["todo_lists", "repeating_events", "repeating_events_by_date"];
+const LEGACY_PROFILE_ID = "default";
 
 let dbPromise = null;
 
+/**
+ * Each profile gets its own IndexedDB database. The legacy "default" profile
+ * keeps using the original unscoped database name so existing installs keep
+ * their data without any migration.
+ */
+export function currentDatabaseName() {
+  try {
+    const raw = localStorage.getItem("weekToDoProfiles");
+    if (raw) {
+      const registry = JSON.parse(raw);
+      const id = registry && registry.activeProfileId;
+      if (id && id !== LEGACY_PROFILE_ID) return "weekToDo__p_" + id;
+    }
+  } catch (error) {
+    // fall through to legacy name
+  }
+  return "weekToDo";
+}
+
+/** Drops the cached connection so the next call re-opens the active profile's DB. */
+export function resetConnection() {
+  dbPromise = null;
+}
+
 function openDatabase() {
+  const DB_NAME = currentDatabaseName();
   if (!dbPromise) {
     dbPromise = new Promise((resolve, reject) => {
       const request = indexedDB.open(DB_NAME, DB_VERSION);

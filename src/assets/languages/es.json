@@ -227,5 +227,19 @@
     "pendingTasksYesterday": "Tienes {0} tareas pendientes ayer.",
     "pendingTasksToday": "Tienes {0} tareas programadas hoy.",
     "pendingTasksYesterdayAndToday": "Tienes {0} tareas pendientes ayer y {1} tareas programadas hoy."
+  },
+  "profiles": {
+    "title": "Perfiles",
+    "add": "Añadir perfil",
+    "rename": "Renombrar",
+    "renamePrompt": "Nuevo nombre del perfil",
+    "delete": "Eliminar",
+    "deleteConfirmTitle": "¿Eliminar perfil?",
+    "deleteConfirmText": "Se eliminarán permanentemente todas las tareas y la configuración del perfil \"{name}\". Te recomendamos exportar tus datos antes de continuar.",
+    "switch": "Cambiar",
+    "switchConfirmTitle": "¿Cambiar de perfil?",
+    "switchConfirmText": "La aplicación se recargará para abrir el perfil \"{name}\".",
+    "namePlaceholder": "Nombre del perfil",
+    "current": "Perfil actual"
   }
 }

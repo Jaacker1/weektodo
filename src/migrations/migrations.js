@@ -1,8 +1,12 @@
 import configRepository from "../repositories/configRepository";
+import profileRepository from "../repositories/profileRepository";
 import dayjs from "../helpers/dayjs";
 
 export default {
   migrate() {
+    // Initialize the profile registry (creates the legacy "default" profile
+    // that keeps pointing at the existing unscoped data).
+    profileRepository.ensureInitialized();
     configCheckUpdate();
     configCalendarZoomColumnsCalendarHeight();
     configNotifications();

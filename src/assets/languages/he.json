@@ -227,5 +227,19 @@
     "pendingTasksYesterday": "יש לך {0} משימות ממתינות מאתמול.",
     "pendingTasksToday": "יש לך {0} משימות מתוזמנות היום.",
     "pendingTasksYesterdayAndToday": "יש לך {0} משימות ממתינות מאתמול ו-{1} משימות מתוזמנות היום."
+  },
+  "profiles": {
+    "title": "Profiles",
+    "add": "Add profile",
+    "rename": "Rename",
+    "renamePrompt": "New profile name",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete profile?",
+    "deleteConfirmText": "All tasks and settings of the profile \"{name}\" will be permanently deleted. Consider exporting your data first.",
+    "switch": "Switch",
+    "switchConfirmTitle": "Switch profile?",
+    "switchConfirmText": "The app will reload to open the profile \"{name}\".",
+    "namePlaceholder": "Profile name",
+    "current": "Current profile"
   }
 }

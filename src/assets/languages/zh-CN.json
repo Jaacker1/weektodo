@@ -227,5 +227,19 @@
     "pendingTasksYesterday": "昨天你有 {0} 个未完成任务。",
     "pendingTasksToday": "您今天有 {0} 个计划任务。",
     "pendingTasksYesterdayAndToday": "您昨天有 {0} 个待办任务和今天的计划任务。"
+  },
+  "profiles": {
+    "title": "Profiles",
+    "add": "Add profile",
+    "rename": "Rename",
+    "renamePrompt": "New profile name",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete profile?",
+    "deleteConfirmText": "All tasks and settings of the profile \"{name}\" will be permanently deleted. Consider exporting your data first.",
+    "switch": "Switch",
+    "switchConfirmTitle": "Switch profile?",
+    "switchConfirmText": "The app will reload to open the profile \"{name}\".",
+    "namePlaceholder": "Profile name",
+    "current": "Current profile"
   }
 }

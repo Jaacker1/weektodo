@@ -2,6 +2,7 @@ import { createApp } from "vue";
 import App from "./App.vue";
 import { store } from "./store/store";
 import * as Sentry from "@sentry/vue";
+import profileRepository from "./repositories/profileRepository";
 import configRepository from "./repositories/configRepository";
 import { i18n } from "./i18n";
 
@@ -15,6 +16,10 @@ import "bootstrap-icons/font/bootstrap-icons.css";
 import "./assets/style/globalVars.scss";
 import "./assets/style/main.scss";
 import "./assets/style/uiComponents.scss";
+
+// Resolve the active profile before anything reads config/storage so all
+// settings and data are scoped to the right profile from the first boot.
+profileRepository.ensureInitialized();
 
 const app = createApp(App);
 const sentryDsn = import.meta.env.VUE_APP_SENTRY_DNS;

@@ -227,5 +227,19 @@
     "pendingTasksYesterday": "어제 보류 중인 작업이 {0}개 있습니다.",
     "pendingTasksToday": "오늘 예약된 작업이 {0}개 있습니다.",
     "pendingTasksYesterdayAndToday": "어제 보류 중인 작업이 {0}개 있고 오늘 예약된 작업이 {1}개 있습니다."
+  },
+  "profiles": {
+    "title": "Profiles",
+    "add": "Add profile",
+    "rename": "Rename",
+    "renamePrompt": "New profile name",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete profile?",
+    "deleteConfirmText": "All tasks and settings of the profile \"{name}\" will be permanently deleted. Consider exporting your data first.",
+    "switch": "Switch",
+    "switchConfirmTitle": "Switch profile?",
+    "switchConfirmText": "The app will reload to open the profile \"{name}\".",
+    "namePlaceholder": "Profile name",
+    "current": "Current profile"
   }
 }

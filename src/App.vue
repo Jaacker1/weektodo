@@ -149,6 +149,7 @@
       <importing-modal :id="'exportingModal'" :text="$t('settings.exporting')"></importing-modal>
 
       <reorder-custom-lists-modal @reset-custom-list="resetCustomList"></reorder-custom-lists-modal>
+      <profile-modal></profile-modal>
     </div>
     <div class="mobile d-flex flex-column justify-content-center align-items-center">
       <i class="bi-exclamation-diamond mb-4" style="font-size: 100px"></i>
@@ -211,6 +212,7 @@ const clearListModal = defineAsyncComponent(() => import("./components/confirmMo
 const importingModal = defineAsyncComponent(() => import("./views/importingModal.vue"));
 const RecurrentEventsModal = defineAsyncComponent(() => import("./views/RecurrentEventsModal.vue"));
 const ReorderCustomListsModal = defineAsyncComponent(() => import("./views/ReorderCustomListsModal.vue"));
+const profileModal = defineAsyncComponent(() => import("./views/profileModal.vue"));
 
 export default {
   name: "App",
@@ -230,6 +232,7 @@ export default {
     importingModal,
     ReorderCustomListsModal,
     clearListModal,
+    profileModal,
     toastMessage,
     activeToDo,
   },

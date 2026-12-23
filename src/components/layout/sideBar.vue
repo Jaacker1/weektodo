@@ -32,6 +32,14 @@
       :aria-label="$t('ui.today')"
       v-keyboard-click
     ></i>
+    <i
+      class="bi-person-circle"
+      data-bs-toggle="modal"
+      data-bs-target="#profileModal"
+      :title="$t('profiles.title')"
+      :aria-label="$t('profiles.title')"
+      v-keyboard-click
+    ></i>
     <datepicker
       v-if="datepickerEnabled"
       id="side-bar-date-picker-input"

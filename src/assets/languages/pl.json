@@ -227,5 +227,19 @@
     "themeText": "Możesz wybrać jasny lub ciemny motyw zgodnie z własnymi preferencjami.",
     "welcome": "Witamy w WeekToDo",
     "welcomeText": "Minimalistyczny Tygodniowy Menedżer Zadań skoncentrowany na prywatności. \nAby rozpocząć, wybierz swój język."
+  },
+  "profiles": {
+    "title": "Profiles",
+    "add": "Add profile",
+    "rename": "Rename",
+    "renamePrompt": "New profile name",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete profile?",
+    "deleteConfirmText": "All tasks and settings of the profile \"{name}\" will be permanently deleted. Consider exporting your data first.",
+    "switch": "Switch",
+    "switchConfirmTitle": "Switch profile?",
+    "switchConfirmText": "The app will reload to open the profile \"{name}\".",
+    "namePlaceholder": "Profile name",
+    "current": "Current profile"
   }
 }

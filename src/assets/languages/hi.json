@@ -227,5 +227,19 @@
     "pendingTasksYesterday": "आपके पास कल {0} शेष कार्य थे।",
     "pendingTasksToday": "आपके पास आज {0} निर्धारित कार्य हैं।",
     "pendingTasksYesterdayAndToday": "आपके पास कल {0} शेष कार्य थे और आज {1} निर्धारित कार्य हैं।"
+  },
+  "profiles": {
+    "title": "Profiles",
+    "add": "Add profile",
+    "rename": "Rename",
+    "renamePrompt": "New profile name",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete profile?",
+    "deleteConfirmText": "All tasks and settings of the profile \"{name}\" will be permanently deleted. Consider exporting your data first.",
+    "switch": "Switch",
+    "switchConfirmTitle": "Switch profile?",
+    "switchConfirmText": "The app will reload to open the profile \"{name}\".",
+    "namePlaceholder": "Profile name",
+    "current": "Current profile"
   }
 }

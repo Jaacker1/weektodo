@@ -227,5 +227,19 @@
     "pendingTasksYesterday": "Sie haben gestern {0} ausstehende Aufgaben.",
     "pendingTasksToday": "Sie haben heute {0} geplante Aufgaben.",
     "pendingTasksYesterdayAndToday": "Sie haben gestern {0} ausstehende Aufgaben und heute {1} geplante Aufgaben."
+  },
+  "profiles": {
+    "title": "Profiles",
+    "add": "Add profile",
+    "rename": "Rename",
+    "renamePrompt": "New profile name",
+    "delete": "Delete",
+    "deleteConfirmTitle": "Delete profile?",
+    "deleteConfirmText": "All tasks and settings of the profile \"{name}\" will be permanently deleted. Consider exporting your data first.",
+    "switch": "Switch",
+    "switchConfirmTitle": "Switch profile?",
+    "switchConfirmText": "The app will reload to open the profile \"{name}\".",
+    "namePlaceholder": "Profile name",
+    "current": "Current profile"
   }
 }
